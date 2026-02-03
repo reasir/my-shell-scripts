@@ -3,13 +3,20 @@
 set -euo pipefail
 
 readonly SCRIPT_NAME="my-shell-scripts"
-readonly VERSION="0.1.0"
 readonly SHELL_EXTENSIONS=("sh" "bash" "zsh" "fish" "ksh" "csh" "tcsh" "dash")
 readonly BIN_DIR="${HOME}/.local/bin"
 readonly INSTALLATION_DIR="${HOME}/.local/bash/my-shell-scripts"
 
 declare SRC_DIR
 SRC_DIR="$(dirname "$(realpath "$0")")"
+
+# Determine script version
+if [[ -r "${SRC_DIR}/VERSION" ]]; then
+    VERSION="$(<"${SRC_DIR}/VERSION")"
+else
+    VERSION="0.0.0"
+fi
+VERSION="${VERSION%%$'\r'}" # remove possible CR from Windows-formatted files
 
 FORCE=false
 COMMAND=""

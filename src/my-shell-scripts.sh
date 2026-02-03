@@ -49,6 +49,13 @@ do_install() {
         exit 1
     fi
 
+    # Check if target directory already exists (prevent accidental overwrite)
+    if [[ -d ${TARGET_DIR}   ]]; then
+        echo "Error: Target directory '${TARGET_DIR}' already exists." >&2
+        echo "Use 'update' or remove '${TARGET_DIR}' and try again." >&2
+        exit 1
+    fi
+
     # Check if ~/.local/bin/ is in PATH
     if [[ ":${PATH}:" != *":${BIN_DIR}:"* ]]; then
         echo "Error: ${BIN_DIR} is not in \$PATH" >&2

@@ -10,7 +10,7 @@ but feel free to take some notes.
 
 > [!CAUTION]
 > At this moment the project is early alpha stage,
-> because I'm in progress of transfer all my scripts
+> because I'm in progress of transfering all my scripts
 > here (to the centralized repository).
 
 > [!NOTE]

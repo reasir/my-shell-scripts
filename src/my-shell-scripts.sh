@@ -43,15 +43,15 @@ show_version() {
 do_install() {
     local script_name link_name
 
-    # Check if already installed (running from target directory)
+    # Check if already installed (running from installation directory)
     if [[ "$(realpath "${SRC_DIR}")" == "$(realpath "${INSTALLATION_DIR}")" ]]; then
         echo "Error: Already installed. Use 'update' to update." >&2
         exit 1
     fi
 
-    # Check if target directory already exists (prevent accidental overwrite)
+    # Check if installation directory already exists (prevent accidental overwrite)
     if [[ -d ${INSTALLATION_DIR} ]]; then
-        echo "Error: Target directory '${INSTALLATION_DIR}' already exists." >&2
+        echo "Error: Installation directory '${INSTALLATION_DIR}' already exists." >&2
         echo "Use 'update' or remove '${INSTALLATION_DIR}' and try again." >&2
         exit 1
     fi
@@ -65,7 +65,7 @@ do_install() {
 
     echo "Installing... (force=${FORCE})"
 
-    # Create target directory
+    # Create installation directory
     mkdir -p "${INSTALLATION_DIR}"
     mkdir -p "${BIN_DIR}"
 

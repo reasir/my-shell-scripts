@@ -141,8 +141,8 @@ do_uninstall() {
             if [[ -L ${link} ]]; then
                 target="$(readlink -f "${link}" 2>/dev/null || true)"
                 if [[ -n ${target} && ${target} == "${INSTALLATION_DIR}"* ]]; then
-                    rm -f "${link}" &&
-                        echo "Removed link: ${link}"
+                    echo "Removing link: ${link}"
+                    rm -f "${link}"
                 fi
             fi
         done < <(find "${BIN_DIR}" -maxdepth 1 -type l -print0)
@@ -151,7 +151,7 @@ do_uninstall() {
     # Remove installation directory if it exists
     if [[ -d ${INSTALLATION_DIR} ]]; then
         echo "Removing installation directory: ${INSTALLATION_DIR}"
-        rm -rf "${INSTALLATION_DIR}" && echo "Uninstallation complete: ${INSTALLATION_DIR}" && exit 0
+        rm -rf "${INSTALLATION_DIR}" && echo "Uninstallation complete." && exit 0
     else
         echo "Uninstallation complete."
     fi

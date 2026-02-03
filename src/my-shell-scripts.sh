@@ -9,7 +9,7 @@ readonly BIN_DIR="${HOME}/.local/bin"
 readonly TARGET_DIR="${HOME}/.local/bash/my-shell-scripts"
 
 declare SRC_DIR
-SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SRC_DIR="$(dirname "$(realpath "$0")")"
 
 FORCE=false
 COMMAND=""

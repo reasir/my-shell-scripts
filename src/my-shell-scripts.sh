@@ -43,6 +43,12 @@ show_version() {
 do_install() {
     local script_name link_name
 
+    # Check if already installed (running from target directory)
+    if [[ "$(realpath "${SRC_DIR}")" == "$(realpath "${TARGET_DIR}")" ]]; then
+        echo "Error: Already installed. Use 'update' command to update." >&2
+        exit 1
+    fi
+
     # Check if ~/.local/bin/ is in PATH
     if [[ ":${PATH}:" != *":${BIN_DIR}:"* ]]; then
         echo "Error: ${BIN_DIR} is not in \$PATH" >&2

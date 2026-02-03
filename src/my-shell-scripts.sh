@@ -6,7 +6,7 @@ readonly SCRIPT_NAME="my-shell-scripts"
 readonly VERSION="0.1.0"
 readonly SHELL_EXTENSIONS=("sh" "bash" "zsh" "fish" "ksh" "csh" "tcsh" "dash")
 readonly BIN_DIR="${HOME}/.local/bin"
-readonly TARGET_DIR="${HOME}/.local/bash/my-shell-scripts"
+readonly INSTALLATION_DIR="${HOME}/.local/bash/my-shell-scripts"
 
 declare SRC_DIR
 SRC_DIR="$(dirname "$(realpath "$0")")"
@@ -44,15 +44,15 @@ do_install() {
     local script_name link_name
 
     # Check if already installed (running from target directory)
-    if [[ "$(realpath "${SRC_DIR}")" == "$(realpath "${TARGET_DIR}")" ]]; then
+    if [[ "$(realpath "${SRC_DIR}")" == "$(realpath "${INSTALLATION_DIR}")" ]]; then
         echo "Error: Already installed. Use 'update' to update." >&2
         exit 1
     fi
 
     # Check if target directory already exists (prevent accidental overwrite)
-    if [[ -d ${TARGET_DIR} ]]; then
-        echo "Error: Target directory '${TARGET_DIR}' already exists." >&2
-        echo "Use 'update' or remove '${TARGET_DIR}' and try again." >&2
+    if [[ -d ${INSTALLATION_DIR} ]]; then
+        echo "Error: Target directory '${INSTALLATION_DIR}' already exists." >&2
+        echo "Use 'update' or remove '${INSTALLATION_DIR}' and try again." >&2
         exit 1
     fi
 
@@ -66,14 +66,14 @@ do_install() {
     echo "Installing... (force=${FORCE})"
 
     # Create target directory
-    mkdir -p "${TARGET_DIR}"
+    mkdir -p "${INSTALLATION_DIR}"
     mkdir -p "${BIN_DIR}"
 
     # Copy content of src directory to target
-    cp -aT "${SRC_DIR}"* "${TARGET_DIR}"
+    cp -aT "${SRC_DIR}"* "${INSTALLATION_DIR}"
 
     # Add ug+x to all scripts matching `my-*` pattern recursively
-    find "${TARGET_DIR}" -type f -name "my-*" -exec chmod ug+x {} \;
+    find "${INSTALLATION_DIR}" -type f -name "my-*" -exec chmod ug+x {} \;
 
     # Create symlinks for ~/.local/bash/my-shell-scripts/*/my-*
     while IFS= read -r -d '' script; do
@@ -89,13 +89,13 @@ do_install() {
         else
             echo "Skipping ${link_name} (already exists, use --force to overwrite)"
         fi
-    done < <(find "${TARGET_DIR}" -mindepth 2 -type f -name "my-*" -print0)
+    done < <(find "${INSTALLATION_DIR}" -mindepth 2 -type f -name "my-*" -print0)
 
     # Create symlink for the main script (my-shell-scripts.*)
     local main_script=""
     for ext in "${SHELL_EXTENSIONS[@]}"; do
-        if [[ -f "${TARGET_DIR}/my-shell-scripts.${ext}" ]]; then
-            main_script="${TARGET_DIR}/my-shell-scripts.${ext}"
+        if [[ -f "${INSTALLATION_DIR}/my-shell-scripts.${ext}" ]]; then
+            main_script="${INSTALLATION_DIR}/my-shell-scripts.${ext}"
             break
         fi
     done

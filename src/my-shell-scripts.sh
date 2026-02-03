@@ -69,7 +69,7 @@ do_install() {
         link_name="${script_name}"
         # Strip known shell extensions
         for ext in "${SHELL_EXTENSIONS[@]}"; do
-            link_name="${link_name%.${ext}}"
+            link_name="${link_name%."${ext}"}"
         done
         if [[ ${FORCE} == true ]] || [[ ! -e "${bin_dir}/${link_name}" ]]; then
             ln -sf "${script}" "${bin_dir}/${link_name}"

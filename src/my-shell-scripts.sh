@@ -45,12 +45,12 @@ do_install() {
 
     # Check if already installed (running from target directory)
     if [[ "$(realpath "${SRC_DIR}")" == "$(realpath "${TARGET_DIR}")" ]]; then
-        echo "Error: Already installed. Use 'update' command to update." >&2
+        echo "Error: Already installed. Use 'update' to update." >&2
         exit 1
     fi
 
     # Check if target directory already exists (prevent accidental overwrite)
-    if [[ -d ${TARGET_DIR}   ]]; then
+    if [[ -d ${TARGET_DIR} ]]; then
         echo "Error: Target directory '${TARGET_DIR}' already exists." >&2
         echo "Use 'update' or remove '${TARGET_DIR}' and try again." >&2
         exit 1

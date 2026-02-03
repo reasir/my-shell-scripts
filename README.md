@@ -5,7 +5,7 @@ This is my collection of shell scripts.
 The code here is far from "state of the art" form,
 but at least it's supposed to work.
 
-The logic of this script might not be obvious to anyone but me,
+The operation logic of the scripts might not be obvious to anyone but me,
 but feel free to take some notes.
 
 > [!CAUTION]

@@ -123,30 +123,38 @@ do_install() {
 do_uninstall() {
     echo "Uninstalling... (force=${FORCE})"
 
-    # Check if installation directory exists
+    # If installation dir missing: error out unless forced
     if [[ ! -d ${INSTALLATION_DIR} ]]; then
-        echo "Error: Installation directory '${INSTALLATION_DIR}' does not exist." >&2
-        echo "Nothing to uninstall." >&2
-        exit 1
+        if [[ ${FORCE} != true ]]; then
+            echo "Error: Installation directory '${INSTALLATION_DIR}' does not exist." >&2
+            echo "Nothing to uninstall." >&2
+            exit 1
+        else
+            echo "Warning: Installation directory '${INSTALLATION_DIR}' does not exist. Proceeding due to --force."
+        fi
     fi
 
-    # Remove symlinks in BIN_DIR that point to INSTALLATION_DIR
+    # Remove symlinks in BIN_DIR that point to INSTALLATION_DIR or nested paths
     if [[ -d ${BIN_DIR} ]]; then
         local link target
         while IFS= read -r -d '' link; do
             if [[ -L ${link} ]]; then
                 target="$(readlink -f "${link}" 2>/dev/null || true)"
-                if [[ ${target} == "${INSTALLATION_DIR}"* ]]; then
-                    rm -f "${link}"
-                    echo "Removed link: ${link}"
+                if [[ -n ${target} && ${target} == "${INSTALLATION_DIR}"* ]]; then
+                    rm -f "${link}" &&
+                        echo "Removed link: ${link}"
                 fi
             fi
         done < <(find "${BIN_DIR}" -maxdepth 1 -type l -print0)
     fi
 
-    # Remove installation directory
-    echo "Removing installation directory: ${INSTALLATION_DIR}"
-    rm -rf "${INSTALLATION_DIR}" && echo "Uninstalling complete."
+    # Remove installation directory if it exists
+    if [[ -d ${INSTALLATION_DIR} ]]; then
+        echo "Removing installation directory: ${INSTALLATION_DIR}"
+        rm -rf "${INSTALLATION_DIR}" && echo "Uninstallation complete: ${INSTALLATION_DIR}" && exit 0
+    else
+        echo "Uninstallation complete."
+    fi
 }
 
 do_update() {

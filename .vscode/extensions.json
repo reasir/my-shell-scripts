@@ -1,0 +1,11 @@
+{
+    "recommendations": [
+        "mads-hartmann.bash-ide-vscode",
+        "foxundermoon.shell-format",
+        "jeff-hykin.better-shellscript-syntax",
+        "formulahendry.code-runner",
+        "rogalmic.bash-debug",
+        "rpinski.shebang-snippets",
+        "timonwong.shellcheck"
+    ]
+}

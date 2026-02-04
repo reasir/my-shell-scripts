@@ -44,7 +44,8 @@ EOF
 }
 
 show_version() {
-    echo "${SCRIPT_NAME} version ${VERSION}"
+    echo "${SCRIPT_NAME}"
+    echo "Version: ${VERSION}"
 }
 
 do_install() {

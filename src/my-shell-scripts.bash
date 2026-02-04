@@ -176,7 +176,8 @@ do_update() {
         project_version="$(<"${project_src}/VERSION")"
         project_version="${project_version%%$'\r'}"
     else
-        project_version="0.0.0"
+        echo "Error: Could not determine version of the project to install." >&2
+        exit 1
     fi
     # Trim leading/trailing whitespace
     project_version="${project_version#"${project_version%%[![:space:]]*}"}"
@@ -187,7 +188,8 @@ do_update() {
         installed_version="$(<"${INSTALLATION_DIR}/VERSION")"
         installed_version="${installed_version%%$'\r'}"
     else
-        installed_version="0.0.0"
+        echo "Error: Could not determine version of the installed project." >&2
+        exit 1
     fi
     # Trim leading/trailing whitespace
     installed_version="${installed_version#"${installed_version%%[![:space:]]*}"}"

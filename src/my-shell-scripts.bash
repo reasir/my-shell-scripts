@@ -24,37 +24,6 @@ VERSION="${VERSION%%$'\r'}" # remove possible CR from Windows-formatted files
 FORCE=false
 COMMAND=""
 
-# Compare two semantic versions. Returns:
-# 0 if v1 == v2, 1 if v1 > v2, 2 if v1 < v2
-version_compare() {
-    local v1="$1" v2="$2"
-    if [[ ${v1} == "${v2}"   ]]; then
-        return 0
-    fi
-    local IFS='.'
-    # shellcheck disable=SC2206
-    local v1_parts=(${v1})
-    # shellcheck disable=SC2206
-    local v2_parts=(${v2})
-    local i
-    # Fill empty positions with zeros
-    for ((i = ${#v1_parts[@]}; i < ${#v2_parts[@]}; i++)); do
-        v1_parts[i]=0
-    done
-    for ((i = ${#v2_parts[@]}; i < ${#v1_parts[@]}; i++)); do
-        v2_parts[i]=0
-    done
-    for ((i = 0; i < ${#v1_parts[@]}; i++)); do
-        if ((10#${v1_parts[i]} > 10#${v2_parts[i]})); then
-            return 1
-        fi
-        if ((10#${v1_parts[i]} < 10#${v2_parts[i]})); then
-            return 2
-        fi
-    done
-    return 0
-}
-
 show_help() {
     cat <<EOF
 Usage: ${SCRIPT_NAME} <command> [options]
@@ -209,6 +178,9 @@ do_update() {
     else
         project_version="0.0.0"
     fi
+    # Trim leading/trailing whitespace
+    project_version="${project_version#"${project_version%%[![:space:]]*}"}"
+    project_version="${project_version%"${project_version##*[![:space:]]}"}"
 
     # Read installed version (if installed)
     if [[ -r "${INSTALLATION_DIR}/VERSION" ]]; then
@@ -217,13 +189,13 @@ do_update() {
     else
         installed_version="0.0.0"
     fi
+    # Trim leading/trailing whitespace
+    installed_version="${installed_version#"${installed_version%%[![:space:]]*}"}"
+    installed_version="${installed_version%"${installed_version##*[![:space:]]}"}"
 
-    # Compare versions
-    version_compare "${project_version}" "${installed_version}"
-    local cmp_result=$?
-
-    if [[ ${cmp_result} -ne 1 ]] && [[ ${FORCE} != true ]]; then
-        echo "Project version is not newer than installed version. Nothing to update."
+    # Compare versions (simple string comparison)
+    if [[ ${project_version} == "${installed_version}"   ]] && [[ ${FORCE} != true ]]; then
+        echo "Project version is the same as installed version. Nothing to update."
         echo "Use --force to update anyway."
         echo
         echo "Installed version: ${installed_version}"

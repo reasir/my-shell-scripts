@@ -6,6 +6,7 @@
         "formulahendry.code-runner",
         "rogalmic.bash-debug",
         "rpinski.shebang-snippets",
-        "timonwong.shellcheck"
+        "timonwong.shellcheck",
+        "ms-vscode.makefile-tools"
     ]
 }

@@ -31,8 +31,12 @@ version_compare() {
     if [[ ${v1} == "${v2}"   ]]; then
         return 0
     fi
-    local IFS=.
-    local i v1_parts=("$v1") v2_parts=("$v2")
+    local IFS='.'
+    # shellcheck disable=SC2206
+    local v1_parts=(${v1})
+    # shellcheck disable=SC2206
+    local v2_parts=(${v2})
+    local i
     # Fill empty positions with zeros
     for ((i = ${#v1_parts[@]}; i < ${#v2_parts[@]}; i++)); do
         v1_parts[i]=0
@@ -108,7 +112,7 @@ do_install() {
     mkdir -p "${BIN_DIR}"
 
     # Copy content of src directory to target
-    cp -aT "${SRC_DIR}"* "${INSTALLATION_DIR}"
+    cp -aT "${SRC_DIR}" "${INSTALLATION_DIR}"
 
     # Add ug+x to all scripts matching `my-*` pattern recursively
     find "${INSTALLATION_DIR}" -type f -name "my-*" -exec chmod ug+x {} \;
@@ -193,7 +197,7 @@ do_update() {
     local project_version installed_version
 
     # Check if project directory exists
-    if [[ ! -d ${project_src}   ]]; then
+    if [[ ! -d ${project_src} ]]; then
         echo "Error: Project source directory '${project_src}' does not exist." >&2
         exit 1
     fi

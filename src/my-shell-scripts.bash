@@ -7,6 +7,9 @@ readonly SHELL_EXTENSIONS=("sh" "bash" "zsh" "fish" "ksh" "csh" "tcsh" "dash")
 readonly BIN_DIR="${HOME}/.local/bin"
 readonly INSTALLATION_DIR="${HOME}/.local/bash/my-shell-scripts"
 
+# Directory where I keep my projects to update from there
+readonly PROJECT_DIR="${HOME}/Projects/my-shell-scripts"
+
 declare SRC_DIR
 SRC_DIR="$(dirname "$(realpath "$0")")"
 
@@ -20,6 +23,33 @@ VERSION="${VERSION%%$'\r'}" # remove possible CR from Windows-formatted files
 
 FORCE=false
 COMMAND=""
+
+# Compare two semantic versions. Returns:
+# 0 if v1 == v2, 1 if v1 > v2, 2 if v1 < v2
+version_compare() {
+    local v1="$1" v2="$2"
+    if [[ ${v1} == "${v2}"   ]]; then
+        return 0
+    fi
+    local IFS=.
+    local i v1_parts=("$v1") v2_parts=("$v2")
+    # Fill empty positions with zeros
+    for ((i = ${#v1_parts[@]}; i < ${#v2_parts[@]}; i++)); do
+        v1_parts[i]=0
+    done
+    for ((i = ${#v2_parts[@]}; i < ${#v1_parts[@]}; i++)); do
+        v2_parts[i]=0
+    done
+    for ((i = 0; i < ${#v1_parts[@]}; i++)); do
+        if ((10#${v1_parts[i]} > 10#${v2_parts[i]})); then
+            return 1
+        fi
+        if ((10#${v1_parts[i]} < 10#${v2_parts[i]})); then
+            return 2
+        fi
+    done
+    return 0
+}
 
 show_help() {
     cat <<EOF
@@ -159,8 +189,73 @@ do_uninstall() {
 }
 
 do_update() {
-    # TODO: Implement update logic
-    echo "Updating... (force=${FORCE})"
+    local project_src="${PROJECT_DIR}/src"
+    local project_version installed_version
+
+    # Check if project directory exists
+    if [[ ! -d ${project_src}   ]]; then
+        echo "Error: Project source directory '${project_src}' does not exist." >&2
+        exit 1
+    fi
+
+    # Read project version
+    if [[ -r "${project_src}/VERSION" ]]; then
+        project_version="$(<"${project_src}/VERSION")"
+        project_version="${project_version%%$'\r'}"
+    else
+        project_version="0.0.0"
+    fi
+
+    # Read installed version (if installed)
+    if [[ -r "${INSTALLATION_DIR}/VERSION" ]]; then
+        installed_version="$(<"${INSTALLATION_DIR}/VERSION")"
+        installed_version="${installed_version%%$'\r'}"
+    else
+        installed_version="0.0.0"
+    fi
+
+    # Compare versions
+    version_compare "${project_version}" "${installed_version}"
+    local cmp_result=$?
+
+    if [[ ${cmp_result} -ne 1 ]] && [[ ${FORCE} != true ]]; then
+        echo "Project version is not newer than installed version. Nothing to update."
+        echo "Use --force to update anyway."
+        echo
+        echo "Installed version: ${installed_version}"
+        echo "Project version:   ${project_version}"
+        exit 0
+    fi
+
+    echo "Updating: ${installed_version} -> ${project_version}"
+    echo
+
+    # Remove symlinks in BIN_DIR that point to INSTALLATION_DIR or nested paths.
+    # This must be implemented here (this script manages how to uninstall itself).
+    if [[ -d ${BIN_DIR} ]]; then
+        local link target
+        while IFS= read -r -d '' link; do
+            if [[ -L ${link} ]]; then
+                target="$(readlink -f "${link}" 2>/dev/null || true)"
+                if [[ -n ${target} && ${target} == "${INSTALLATION_DIR}"* ]]; then
+                    echo "Removing link: ${link}"
+                    rm -f "${link}"
+                fi
+            fi
+        done < <(find "${BIN_DIR}" -maxdepth 1 -type l -print0)
+    fi
+
+    # Remove installation directory if it exists,
+    # and on the same line of code (to avoid reading lines of the missing file),
+    # call newer version of `my-shell-scripts.bash`
+    # (it should manage how to install new version).
+    if [[ -d ${INSTALLATION_DIR} ]]; then
+        echo "Removing installation directory: ${INSTALLATION_DIR}"
+        rm -rf "${INSTALLATION_DIR}" && echo "Uninstallation complete." && echo && bash -c "${PROJECT_DIR}/src/my-shell-scripts.bash install"
+    else
+        echo "Uninstallation complete." && echo && bash -c "${PROJECT_DIR}/src/my-shell-scripts.bash install"
+    fi
+
 }
 
 parse_args() {

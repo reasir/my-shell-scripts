@@ -1,6 +1,6 @@
 # My Shell Scripts
 
-This is my collection of shell scripts.
+This is the collection of my shell scripts.
 
 The code here is far from "state of the art" form,
 but at least it's supposed to work.

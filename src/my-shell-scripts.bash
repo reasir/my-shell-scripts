@@ -162,18 +162,17 @@ do_uninstall() {
 }
 
 do_update() {
-    local project_src="${PROJECT_DIR}/src"
     local project_version installed_version
 
     # Check if project directory exists
-    if [[ ! -d ${project_src} ]]; then
-        echo "Error: Project source directory '${project_src}' does not exist." >&2
+    if [[ ! -d "${PROJECT_DIR}/src" ]]; then
+        echo "Error: Project source directory '${PROJECT_DIR}/src' does not exist." >&2
         exit 1
     fi
 
     # Read project version
-    if [[ -r "${project_src}/VERSION" ]]; then
-        project_version="$(<"${project_src}/VERSION")"
+    if [[ -r "${PROJECT_DIR}/src/VERSION" ]]; then
+        project_version="$(<"${PROJECT_DIR}/src/VERSION")"
         project_version="${project_version%%$'\r'}"
     else
         echo "Error: Could not determine version of the project to install." >&2

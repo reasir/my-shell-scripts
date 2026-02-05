@@ -1,4 +1,5 @@
 {
+    "git.autofetch": true,
     "makefile.configureOnOpen": false,
     "cSpell.words": [
         "tcsh"

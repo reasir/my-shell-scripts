@@ -11,9 +11,72 @@ The operation logic of the scripts might not be obvious to anyone but me,
 but feel free to take some notes.
 
 > [!CAUTION]
-> At this moment the project is early alpha stage,
-> because I'm in progress of transfering all my scripts
+> At the moment, the project is in early alpha stage,
+> because I'm in the process of transferring all my scripts
 > here (to the centralized repository).
+
+
+## Management
+
+### Install
+
+Make sure that `~/.local/bin` is in the `$PATH` environment variable.
+
+Clone this repository and open it:
+```bash
+git clone "https://github.com/reasir/my-shell-scripts"
+cd my-shell-scripts
+```
+
+Run installation script:
+```bash
+chmod ug+x ./src/my-shell-scripts.bash
+./src/my-shell-scripts.bash install
+```
+
+This will copy the content of `./src` directory
+into `~/.local/bash/my-shell-scripts`,
+and create symlinks to the scripts in `~/.local/bin`
+
+Next, remove the project if no longer needed:
+```bash
+cd ..
+rm -rf ./my-shell-scripts
+```
+
+
+### Uninstall
+
+Just run:
+```bash
+my-shell-scripts uninstall
+```
+
+This will call installed script that deletes:
+* Symlinks in `~/.local/bin`;
+* Project directory `~/.local/bash/my-shell-scripts`  
+  (itself included: `~/.local/bash/my-shell-scripts/src/my-shell-scripts.bash`)
+
+Or, just delete files above manually.
+
+
+### Update
+
+Clone the repository and cd into it again:
+```bash
+git clone "https://github.com/reasir/my-shell-scripts"
+cd my-shell-scripts
+```
+
+Run:
+```bash
+./src/my-shell-scripts.bash update
+```
+
+Don't run the `update` command on the installed script;  
+it searches for source files at a hardcoded path on my computer.
+
+---------------------------------------
 
 > [!NOTE]
 > **AI Disclosure:**  

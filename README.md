@@ -1,5 +1,7 @@
 # My Shell Scripts
 
+![logo](./media/icon.svg)
+
 This is the collection of my shell scripts.
 
 The code here is far from "state of the art" form,

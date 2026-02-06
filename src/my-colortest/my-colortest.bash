@@ -2,7 +2,7 @@
 
 # Source library scripts
 SCRIPT_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
-source "${SCRIPT_DIR}/../lib/lib-colors.bash"
+source "${SCRIPT_DIR}/../lib/colors.bash"
 
 echo
 echo -e "Styles:"

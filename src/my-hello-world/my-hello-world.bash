@@ -1,15 +1,27 @@
 #!/usr/bin/env bash
 
+#
+# Script description.
+# In the beginning of the file for ease of access.
+# Will be used with options `-h, --help`
+#
+
 SCRIPT_DESCRIPTION="
 A simple \"Hello World\".
 Also, example for other scripts.
 "
 
+#
+# Script version.
+# Will be used to calculate the version of a whole
+# `my-shell-scripts` suite (TODO).
+#
+
 SCRIPT_VERSION="2.0.0"
 
 
 #
-# Load libraries
+# Load libraries.
 #
 
 DECLARE_LIBS=(
@@ -60,6 +72,7 @@ SCRIPT_DESCRIPTION="${SCRIPT_DESCRIPTION##+($'\n')}" # Trim beginning of the str
 readonly SCRIPT_DESCRIPTION="${SCRIPT_DESCRIPTION%%+($'\n')}" # Trim the end of the string
 shopt -u extglob # Unset "Extended Globbing"
 
+# Make script version variable unchangable
 readonly SCRIPT_VERSION="$SCRIPT_VERSION"
 
 
@@ -94,14 +107,6 @@ print_version() {
     else
         printf ")\n"
     fi
-
-    echo "_S_INVOKED_PATH =           " "$_S_INVOKED_PATH"
-    echo "_S_INVOKED_ABSOLUTE_PATH =  " "$_S_INVOKED_ABSOLUTE_PATH"
-    echo "_S_INVOKED_NAME =           " "$_S_INVOKED_NAME"
-    echo "_S_FILE_PATH =              " "$_S_FILE_PATH"
-    echo "_S_FILE_ABSOLUTE_PATH =     " "$_S_FILE_ABSOLUTE_PATH"
-    echo "_S_FILE_NAME =              " "$_S_FILE_NAME"
-
 }
 
 die() {

@@ -26,8 +26,8 @@ _S_VERSION="2.0.0"
 #
 
 _DEPENDENCIES=(
-    "../lib/colors.bash"
     "../lib/args.bash"
+    "../lib/init.bash"
 )
 
 # Define directory of a script file.
@@ -46,13 +46,13 @@ for _lib in "${_DEPENDENCIES[@]}"; do
         source "$_lib_path"
     else
         # Redirect error message to Standard Error (stderr)
-        echo "CRITICAL ERROR: Unable to load dependency '$lib'" >&2
+        echo "CRITICAL ERROR: Unable to load dependency '$_lib'" >&2
         echo "Looking for: $_lib_path" >&2
         exit 1
     fi
 done
 
-# Remove variable after the loop
+# Remove variables after the loop
 unset _lib _lib_path
 
 # Preparation
@@ -79,6 +79,12 @@ shopt -u extglob # Unset "Extended Globbing"
 
 # Make script version variable unchangeable
 readonly _S_VERSION="$_S_VERSION"
+
+# Terminate functions. If they return 1 - terminate the execution of the script
+#
+# '2>/dev/null' - suppress errors if 'return' is attempted in a context where it is invalid.
+# 'exit 1' serves as a final fallback to ensure termination.
+_terminate_if_sourced || (return 1 2>/dev/null || exit 1)
 
 
 print_usage() {
@@ -115,7 +121,7 @@ print_version() {
 }
 
 die() {
-    printf '%s: error: %s\n' "${$_S_INVOKED_NAME}" "$1" >&2
+    printf '%s: error: %s\n' "${_S_INVOKED_NAME}" "$1" >&2
     exit 1
 }
 

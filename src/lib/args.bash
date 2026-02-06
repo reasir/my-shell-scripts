@@ -11,10 +11,10 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 fi
 
 # Prevent Multiple Sourcing
-if [[ -n "${_LIB_COLORS_LOADED:-}" ]]; then
+if [[ -n "${_LIB_ARGS_LOADED:-}" ]]; then
     return 0
 fi
-readonly _LIB_COLORS_LOADED=true
+readonly _LIB_ARGS_LOADED=true
 # -------------------------------------
 
 # Set script paths

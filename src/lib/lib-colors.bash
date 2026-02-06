@@ -1,6 +1,9 @@
 # Colors Definition
 # =====================================
 
+# -------------------------------------
+# Boilerplate code for all `lib` scripts
+
 # Prevent Direct Execution
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     echo "Error: This script is a library and must be sourced, not executed." >&2
@@ -13,10 +16,9 @@ if [[ -n "${_LIB_COLORS_LOADED:-}" ]]; then
     return 0
 fi
 readonly _LIB_COLORS_LOADED=true
+# -------------------------------------
 
-# Apply strict mode to the current shell context
-set -euo pipefail
-IFS=$'\n\t'
+# Define colors
 
 
 # Reset

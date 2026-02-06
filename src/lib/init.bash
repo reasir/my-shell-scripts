@@ -34,3 +34,21 @@ _terminate_if_sourced() {
         return 1
     fi
 }
+
+_terminate_if_privileged() {
+    # Check if the Effective User ID (EUID) is 0 (root)
+    # Use 'id -u' as a fallback if the $EUID variable is not set
+    if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+        echo "ERROR: This script must not be run as root or with sudo." >&2
+        exit 1
+    fi
+}
+
+_terminate_if_unprivileged() {
+    # Check if the Effective User ID (EUID) is NOT 0
+    # Use 'id -u' as a fallback if the $EUID variable is not set
+    if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
+        echo "ERROR: This script must be run as root or with sudo." >&2
+        exit 1
+    fi
+}

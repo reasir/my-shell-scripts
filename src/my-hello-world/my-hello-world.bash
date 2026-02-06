@@ -27,7 +27,7 @@ _S_VERSION="2.0.0"
 
 _DEPENDENCIES=(
     "../lib/args.bash"
-    "../lib/init.basdh"
+    "../lib/init.bash"
 )
 
 # Define directory of a script file.
@@ -80,11 +80,14 @@ shopt -u extglob # Unset "Extended Globbing"
 # Make script version variable unchangeable
 readonly _S_VERSION="$_S_VERSION"
 
-# Terminate functions. If they return 1 - terminate the execution of the script
-#
+# Terminate if this script sourced.
+# If `_terminate_if_sourced` returns 1 - terminate the execution of the script
 # '2>/dev/null' - suppress errors if 'return' is attempted in a context where it is invalid.
 # 'exit 1' serves as a final fallback to ensure termination.
 _terminate_if_sourced || (return 1 2>/dev/null || exit 1)
+
+# Terminate if running as `root` or with `sudo`:
+_terminate_if_unprivileged
 
 
 print_usage() {

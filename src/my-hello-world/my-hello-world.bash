@@ -37,7 +37,7 @@ readonly SCRIPT_VERSION="$SCRIPT_VERSION"
 
 print_usage() {
     cat <<EOF
-Usage: ${SCRIPT_INVOKED_NAME} [OPTIONS]
+Usage: ${_S_INVOKED_NAME} [OPTIONS]
 
 ${SCRIPT_DESCRIPTION}
 
@@ -46,38 +46,38 @@ Options:
   -v, --version   Show version information and exit
 
 Examples:
-  ${SCRIPT_INVOKED_NAME}
-  ${SCRIPT_INVOKED_NAME} --help
+  ${_S_INVOKED_NAME}
+  ${_S_INVOKED_NAME} --help
 
 EOF
 }
 
 print_version() {
-    printf '%s v.%s' "${SCRIPT_INVOKED_NAME%%.*}" "${SCRIPT_VERSION}"
+    printf '%s v.%s' "${_S_INVOKED_NAME%%.*}" "${SCRIPT_VERSION}"
 
-    if [[ "$SCRIPT_FILE_ABSOLUTE_PATH" == "$INSTALLATION_DIR"/* ]]; then
+    if [[ "$_S_FILE_ABSOLUTE_PATH" == "$INSTALLATION_DIR"/* ]]; then
         printf " (installed version"
     else
         printf " (not installed version"
     fi
 
-    if [[ "$SCRIPT_INVOKED_ABSOLUTE_PATH" == "$BIN_DIR"/* ]]; then
+    if [[ "$_S_INVOKED_ABSOLUTE_PATH" == "$BIN_DIR"/* ]]; then
         printf ", bin directory)\n"
     else
         printf ")\n"
     fi
 
-    echo "SCRIPT_INVOKED_PATH =           " "$SCRIPT_INVOKED_PATH"
-    echo "SCRIPT_INVOKED_ABSOLUTE_PATH =  " "$SCRIPT_INVOKED_ABSOLUTE_PATH"
-    echo "SCRIPT_INVOKED_NAME =           " "$SCRIPT_INVOKED_NAME"
-    echo "SCRIPT_FILE_PATH =              " "$SCRIPT_FILE_PATH"
-    echo "SCRIPT_FILE_ABSOLUTE_PATH =     " "$SCRIPT_FILE_ABSOLUTE_PATH"
-    echo "SCRIPT_FILE_NAME =              " "$SCRIPT_FILE_NAME"
+    echo "_S_INVOKED_PATH =           " "$_S_INVOKED_PATH"
+    echo "_S_INVOKED_ABSOLUTE_PATH =  " "$_S_INVOKED_ABSOLUTE_PATH"
+    echo "_S_INVOKED_NAME =           " "$_S_INVOKED_NAME"
+    echo "_S_FILE_PATH =              " "$_S_FILE_PATH"
+    echo "_S_FILE_ABSOLUTE_PATH =     " "$_S_FILE_ABSOLUTE_PATH"
+    echo "_S_FILE_NAME =              " "$_S_FILE_NAME"
 
 }
 
 die() {
-    printf '%s: error: %s\n' "${$SCRIPT_INVOKED_NAME}" "$1" >&2
+    printf '%s: error: %s\n' "${$_S_INVOKED_NAME}" "$1" >&2
     exit 1
 }
 

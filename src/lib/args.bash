@@ -17,13 +17,14 @@ fi
 readonly _LIB_ARGS_LOADED=true
 # -------------------------------------
 
-# Set script paths
-readonly SCRIPT_INVOKED_PATH="$0"
-readonly SCRIPT_INVOKED_ABSOLUTE_PATH="$(realpath -s "$0")"
-readonly SCRIPT_INVOKED_NAME="$(basename "$SCRIPT_INVOKED_PATH")"
-readonly SCRIPT_FILE_PATH="$(readlink -f "$0")"
-readonly SCRIPT_FILE_ABSOLUTE_PATH=$(realpath -s "$SCRIPT_FILE_PATH")
-readonly SCRIPT_FILE_NAME="$(basename "$SCRIPT_FILE_PATH")"
+# Determine running script paths
+# (`_S`- Script)
+readonly _S_INVOKED_PATH="$0"
+readonly _S_INVOKED_ABSOLUTE_PATH="$(realpath -s "$0")"
+readonly _S_INVOKED_NAME="$(basename "$_S_INVOKED_PATH")"
+readonly _S_FILE_PATH="$(readlink -f "$0")"
+readonly _S_FILE_ABSOLUTE_PATH=$(realpath -s "$_S_FILE_PATH")
+readonly _S_FILE_NAME="$(basename "$_S_FILE_PATH")"
 
 # Set installation directories
 readonly INSTALLATION_DIR="${HOME}/.local/bash/my-shell-scripts" # (temp)

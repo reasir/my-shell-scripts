@@ -77,7 +77,7 @@ _S_DESCRIPTION="${_S_DESCRIPTION##+($'\n')}" # Trim beginning of the string
 readonly _S_DESCRIPTION="${_S_DESCRIPTION%%+($'\n')}" # Trim the end of the string
 shopt -u extglob # Unset "Extended Globbing"
 
-# Make script version variable unchangable
+# Make script version variable unchangeable
 readonly _S_VERSION="$_S_VERSION"
 
 

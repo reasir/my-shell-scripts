@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# This library contains definitions of the colors.
+# Definitions of the colors and functions to work with them.
 # It is better to use only these standard colors,
 # and let user define the exact hues in their terminal emulator.
 

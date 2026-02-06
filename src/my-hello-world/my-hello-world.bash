@@ -25,7 +25,7 @@ _S_VERSION="2.0.0"
 # Load libraries.
 #
 
-DECLARE_LIBS=(
+_DEPENDENCIES=(
     "../lib/colors.bash"
     "../lib/args.bash"
 )
@@ -38,19 +38,22 @@ _S_FILE_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 # (specific order of loading matters if libs depend on each other)/
 
 # Load all declared libraries
-for lib in "${DECLARE_LIBS[@]}"; do
-    TARGET_FILE="$_S_FILE_DIR/$lib"
+for _lib in "${_DEPENDENCIES[@]}"; do
+    _lib_path="$_S_FILE_DIR/$_lib"
 
      # Check if file exists AND is readable
-    if [ -f "$TARGET_FILE" ] && [ -r "$TARGET_FILE" ]; then
-        source "$TARGET_FILE"
+    if [ -f "$_lib_path" ] && [ -r "$_lib_path" ]; then
+        source "$_lib_path"
     else
         # Redirect error message to Standard Error (stderr)
         echo "CRITICAL ERROR: Unable to load dependency '$lib'" >&2
-        echo "Looking in: $TARGET_FILE" >&2
+        echo "Looking for: $_lib_path" >&2
         exit 1
     fi
 done
+
+# Remove variable after the loop
+unset _lib _lib_path
 
 # Preparation
 #

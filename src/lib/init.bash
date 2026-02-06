@@ -10,7 +10,7 @@
 
 # Prevent Direct Execution
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-    echo "Error: \`${BASH_SOURCE[0]}\` is a library and must be sourced, not executed." >&2
+    echo "ERROR: \`${BASH_SOURCE[0]}\` is a library and must be sourced, not executed." >&2
     exit 1
 fi
 
@@ -30,7 +30,7 @@ _terminate_if_sourced() {
     # Check if the caller file is the same valid file as the process $0
     # '-ef' verifies they point to the same device and inode numbers
     if ! [[ "${BASH_SOURCE[1]}" -ef "$0" ]]; then
-        echo "Error: \`$(basename "${BASH_SOURCE[1]}")\` must be executed, not sourced." >&2
+        echo "ERROR: \`$(basename "${BASH_SOURCE[1]}")\` must be executed, not sourced." >&2
         return 1
     fi
 }

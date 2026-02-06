@@ -9,8 +9,7 @@
 
 # Prevent Direct Execution
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-    echo "Error: This script is a library and must be sourced, not executed." >&2
-    echo "Usage: source ${BASH_SOURCE[0]}" >&2
+    echo "ERROR: \`${BASH_SOURCE[0]}\` is a library and must be sourced, not executed." >&2
     exit 1
 fi
 

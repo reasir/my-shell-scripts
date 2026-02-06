@@ -27,7 +27,7 @@ _S_VERSION="2.0.0"
 
 _DEPENDENCIES=(
     "../lib/args.bash"
-    "../lib/init.bash"
+    "../lib/init.basdh"
 )
 
 # Define directory of a script file.
@@ -46,8 +46,8 @@ for _lib in "${_DEPENDENCIES[@]}"; do
         source "$_lib_path"
     else
         # Redirect error message to Standard Error (stderr)
-        echo "CRITICAL ERROR: Unable to load dependency '$_lib'" >&2
-        echo "Looking for: $_lib_path" >&2
+        echo "ERROR: Unable to load dependency:" >&2
+        echo "    $_lib_path" >&2
         exit 1
     fi
 done

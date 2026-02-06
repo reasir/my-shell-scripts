@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Source library scripts
-SCRIPT_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
+SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 source "${SCRIPT_DIR}/../lib/colors.bash"
 
 echo

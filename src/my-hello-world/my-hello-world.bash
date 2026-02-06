@@ -19,7 +19,6 @@ DECLARE_LIBS=(
 
 # Ensures the script finds libraries relative to itself, not the user's current folder.
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
-LIB_PATH="$SCRIPT_DIR/../lib"
 
 # Dependencies Definition - relative paths
 # (specific order of loading matters if libs depend on each other)/

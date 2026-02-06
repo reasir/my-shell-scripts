@@ -6,10 +6,11 @@
 # Will be used with options `-h, --help`
 #
 
-SCRIPT_DESCRIPTION="
+_S_DESCRIPTION="
 A simple \"Hello World\".
 Also, example for other scripts.
 "
+
 
 #
 # Script version.
@@ -17,7 +18,7 @@ Also, example for other scripts.
 # `my-shell-scripts` suite (TODO).
 #
 
-SCRIPT_VERSION="2.0.0"
+_S_VERSION="2.0.0"
 
 
 #
@@ -29,15 +30,16 @@ DECLARE_LIBS=(
     "../lib/args.bash"
 )
 
+# Define directory of a script file.
 # Ensures the script finds libraries relative to itself, not the user's current folder.
-SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+_S_FILE_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 # Dependencies Definition - relative paths
 # (specific order of loading matters if libs depend on each other)/
 
 # Load all declared libraries
 for lib in "${DECLARE_LIBS[@]}"; do
-    TARGET_FILE="$SCRIPT_DIR/$lib"
+    TARGET_FILE="$_S_FILE_DIR/$lib"
 
      # Check if file exists AND is readable
     if [ -f "$TARGET_FILE" ] && [ -r "$TARGET_FILE" ]; then
@@ -68,19 +70,19 @@ set -euo pipefail
 
 # Trim new lines on the sides of the descriptions
 shopt -s extglob # Set "Extended Globbing" for pattern `+($'\n')` to work
-SCRIPT_DESCRIPTION="${SCRIPT_DESCRIPTION##+($'\n')}" # Trim beginning of the string
-readonly SCRIPT_DESCRIPTION="${SCRIPT_DESCRIPTION%%+($'\n')}" # Trim the end of the string
+_S_DESCRIPTION="${_S_DESCRIPTION##+($'\n')}" # Trim beginning of the string
+readonly _S_DESCRIPTION="${_S_DESCRIPTION%%+($'\n')}" # Trim the end of the string
 shopt -u extglob # Unset "Extended Globbing"
 
 # Make script version variable unchangable
-readonly SCRIPT_VERSION="$SCRIPT_VERSION"
+readonly _S_VERSION="$_S_VERSION"
 
 
 print_usage() {
     cat <<EOF
 Usage: ${_S_INVOKED_NAME} [OPTIONS]
 
-${SCRIPT_DESCRIPTION}
+${_S_DESCRIPTION}
 
 Options:
   -h, --help      Show this help message and exit
@@ -94,7 +96,7 @@ EOF
 }
 
 print_version() {
-    printf '%s v.%s' "${_S_INVOKED_NAME%%.*}" "${SCRIPT_VERSION}"
+    printf '%s v.%s' "${_S_INVOKED_NAME%%.*}" "${_S_VERSION}"
 
     if [[ "$_S_FILE_ABSOLUTE_PATH" == "$INSTALLATION_DIR"/* ]]; then
         printf " (installed version"

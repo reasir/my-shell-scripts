@@ -1,14 +1,43 @@
 #!/usr/bin/env bash
 
-SCRIPT_FILE_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
-source "${SCRIPT_FILE_DIR}/../lib/args.bash"
-
 SCRIPT_DESCRIPTION="
 A simple \"Hello World\".
 Also, example for other scripts.
 "
 
 SCRIPT_VERSION="2.0.0"
+
+
+#
+# Load libraries
+#
+
+DECLARE_LIBS=(
+    "../lib/colors.bash"
+    "../lib/args.bash"
+)
+
+# Ensures the script finds libraries relative to itself, not the user's current folder.
+SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+LIB_PATH="$SCRIPT_DIR/../lib"
+
+# Dependencies Definition - relative paths
+# (specific order of loading matters if libs depend on each other)/
+
+# Load all declared libraries
+for lib in "${DECLARE_LIBS[@]}"; do
+    TARGET_FILE="$SCRIPT_DIR/$lib"
+
+     # Check if file exists AND is readable
+    if [ -f "$TARGET_FILE" ] && [ -r "$TARGET_FILE" ]; then
+        source "$TARGET_FILE"
+    else
+        # Redirect error message to Standard Error (stderr)
+        echo "CRITICAL ERROR: Unable to load dependency '$lib'" >&2
+        echo "Looking in: $TARGET_FILE" >&2
+        exit 1
+    fi
+done
 
 # Preparation
 #

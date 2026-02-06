@@ -1,5 +1,8 @@
-# Colors Definition
-# =====================================
+#!/usr/bin/env bash
+
+# This library contains definitions of the colors.
+# It is better to use only these standard colors,
+# and let user define the exact hues in their terminal emulator.
 
 # -------------------------------------
 # Boilerplate code for all `lib` scripts
@@ -18,8 +21,9 @@ fi
 readonly _LIB_COLORS_LOADED=true
 # -------------------------------------
 
+#
 # Define colors
-
+#
 
 # Reset
 _C_RESET='\033[0m'

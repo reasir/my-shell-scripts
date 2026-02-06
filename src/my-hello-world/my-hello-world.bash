@@ -87,7 +87,7 @@ readonly _S_VERSION="$_S_VERSION"
 _terminate_if_sourced || (return 1 2>/dev/null || exit 1)
 
 # Terminate if running as `root` or with `sudo`:
-_terminate_if_unprivileged
+_terminate_if_privileged
 
 
 print_usage() {

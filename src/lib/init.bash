@@ -18,7 +18,8 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 fi
 
 #
-# Prevent Multiple Sourcing
+# Prevent Multiple Sourcing by introducing guard variable
+# that is set to `true` when the script first sourced.
 #
 
 # Constructing the variable name
@@ -29,7 +30,7 @@ _guard_var_name="${_guard_var_name^^}" # Convert to uppercase
 _guard_var_name="${_guard_var_name//[^A-Z0-9]/_}" # Remove all non-alphanumeric characters
 _guard_var_name="_LIB_${_guard_var_name}_LOADED" # Final name: "_LIB_LIBNAME_LOADED"
 
-# If variable is set - do nothing
+# If variable is set to `true` - do nothing
 if [[ -n "${!_guard_var_name:-}" ]]; then
   echo double import
   return 0

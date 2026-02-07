@@ -117,7 +117,7 @@ print_version() {
     fi
 
     if [[ "$_S_INVOKED_ABSOLUTE_PATH" == "$BIN_DIR"/* ]]; then
-        printf ", bin directory)\n"
+        printf ", \$PATH)\n"
     else
         printf ")\n"
     fi

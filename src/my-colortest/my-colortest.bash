@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Source library scripts
 SCRIPT_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
@@ -17,35 +17,61 @@ printf "     ${_C_BRBLACK}■ BrBlack${_C_RESET}   ${_C_BRRED}■ BrRed${_C_RESE
 printf "     ${_C_BRBLUE}■ BrBlue${_C_RESET}    ${_C_BRMAGENTA}■ BrMagenta${_C_RESET}  ${_C_BRCYAN}■ BrCyan${_C_RESET}     ${_C_BRWHITE}■ BrWhite${_C_RESET}\n"
 
 echo
-echo -e "          ${_C_DIM} Blk    Red    Grn    Yel    Blu    Mag    Cyn    Wht   BrBlk  BrRed  BrGrn  BrYel  BrBlu  BrMag  BrCyn  BrWht${_C_RESET}"
+echo -e "            ${_C_DIM} Blk    Red    Grn    Yel    Blu    Mag    Cyn    Wht   BrBlk  BrRed  BrGrn  BrYel  BrBlu  BrMag  BrCyn  BrWht${_C_RESET}"
 
-std_bgs=("${_C_BG_BLACK}" "${_C_BG_RED}" "${_C_BG_GREEN}" "${_C_BG_YELLOW}" "${_C_BG_BLUE}" "${_C_BG_MAGENTA}" "${_C_BG_CYAN}" "${_C_BG_WHITE}")
-brt_bgs=("${_C_BG_BRBLACK}" "${_C_BG_BRRED}" "${_C_BG_BRGREEN}" "${_C_BG_BRYELLOW}" "${_C_BG_BRBLUE}" "${_C_BG_BRMAGENTA}" "${_C_BG_BRCYAN}" "${_C_BG_BRWHITE}")
+bgs=(\
+    "${_C_BG_BLACK}" \
+    "${_C_BG_RED}" \
+    "${_C_BG_GREEN}" \
+    "${_C_BG_YELLOW}" \
+    "${_C_BG_BLUE}" \
+    "${_C_BG_MAGENTA}" \
+    "${_C_BG_CYAN}" \
+    "${_C_BG_WHITE}" \
+    "${_C_BG_BRBLACK}" \
+    "${_C_BG_BRRED}" \
+    "${_C_BG_BRGREEN}" \
+    "${_C_BG_BRYELLOW}" \
+    "${_C_BG_BRBLUE}" \
+    "${_C_BG_BRMAGENTA}" \
+    "${_C_BG_BRCYAN}" \
+    "${_C_BG_BRWHITE}")
 
-for fg_name in "Black:${_C_BLACK}" "Red:${_C_RED}" "Green:${_C_GREEN}" "Yellow:${_C_YELLOW}" \
-                "Blue:${_C_BLUE}" "Magenta:${_C_MAGENTA}" "Cyan:${_C_CYAN}" "White:${_C_WHITE}"; do
+
+for fg_name in \
+        "Black:${_C_BLACK}" \
+        "Red:${_C_RED}" \
+        "Green:${_C_GREEN}" \
+        "Yellow:${_C_YELLOW}" \
+        "Blue:${_C_BLUE}" \
+        "Magenta:${_C_MAGENTA}" \
+        "Cyan:${_C_CYAN}" \
+        "White:${_C_WHITE}"; \
+        do
     IFS=':' read -r name fg <<< "$fg_name"
     printf "%-10s" "$name"
-    for i in {0..7}; do
-        echo -en "${fg}${std_bgs[$i]} "Text" ${_C_RESET} "
-    done
-    for i in {0..7}; do
-        echo -en "${fg}${brt_bgs[$i]} "Text" ${_C_RESET} "
+    for i in {0..15}; do
+        echo -en "${fg}${bgs[$i]} "Text" ${_C_RESET} "
     done
     echo
 done
 
 echo
 
-for fg_name in "BrBlack:${_C_BRBLACK}" "BrRed:${_C_BRRED}" "BrGreen:${_C_BRGREEN}" "BrYellow:${_C_BRYELLOW}" \
-                "BrBlue:${_C_BRBLUE}" "BrMagenta:${_C_BRMAGENTA}" "BrCyan:${_C_BRCYAN}" "BrWhite:${_C_BRWHITE}"; do
+for fg_name in \
+        "BrBlack:${_C_BRBLACK}" \
+        "BrRed:${_C_BRRED}" \
+        "BrGreen:${_C_BRGREEN}" \
+        "BrYellow:${_C_BRYELLOW}" \
+        "BrBlue:${_C_BRBLUE}" \
+        "BrMagenta:${_C_BRMAGENTA}" \
+        "BrCyan:${_C_BRCYAN}" \
+        "BrWhite:${_C_BRWHITE}";
+        do
     IFS=':' read -r name fg <<< "$fg_name"
     printf "%-10s" "$name"
-    for i in {0..7}; do
-        echo -en "${fg}${std_bgs[$i]} "Text" ${_C_RESET} "
-    done
-    for i in {0..7}; do
-        echo -en "${fg}${brt_bgs[$i]} "Text" ${_C_RESET} "
+    for i in {0..15}; do
+        echo -en "${fg}${bgs[$i]} "Text" ${_C_RESET} "
     done
     echo
 done
@@ -67,3 +93,4 @@ for COLOR in {16..255}; do
 	if (( (COLOR + 21) % cols == 0 )); then printf "\n"; fi
 done
 
+echo

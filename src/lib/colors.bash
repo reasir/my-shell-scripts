@@ -1,10 +1,15 @@
-# Colors Definition
-# =====================================
+#!/usr/bin/env bash
+
+# Definitions of the colors and functions to work with them.
+# It is better to use only these standard colors,
+# and let user define the exact hues in their terminal emulator.
+
+# -------------------------------------
+# Boilerplate code for all `lib` scripts
 
 # Prevent Direct Execution
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-    echo "Error: This script is a library and must be sourced, not executed." >&2
-    echo "Usage: source ${BASH_SOURCE[0]}" >&2
+    echo "ERROR: \`${BASH_SOURCE[0]}\` is a library and must be sourced, not executed." >&2
     exit 1
 fi
 
@@ -13,11 +18,11 @@ if [[ -n "${_LIB_COLORS_LOADED:-}" ]]; then
     return 0
 fi
 readonly _LIB_COLORS_LOADED=true
+# -------------------------------------
 
-# Apply strict mode to the current shell context
-set -euo pipefail
-IFS=$'\n\t'
-
+#
+# Define colors
+#
 
 # Reset
 _C_RESET=$'\033[0m'

@@ -32,7 +32,10 @@ _DEPENDENCIES=(
 
 # Define directory of a script file.
 # Ensures the script finds libraries relative to itself, not the user's current folder.
-_S_FILE_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+# (because `realpath `returns an absolute canonical path,
+# (resolving symlinks), the surrounding `cd`` and `pwd` subshell is redundant in the
+# construction `_S_FILE_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )`
+_S_FILE_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
 
 # Dependencies Definition - relative paths
 # (specific order of loading matters if libs depend on each other)/

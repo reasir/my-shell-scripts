@@ -18,7 +18,7 @@ Also, example for other scripts.
 # `my-shell-scripts` suite (TODO).
 #
 
-_S_VERSION="2.0.0"
+_S_VERSION="2.0.1"
 
 
 #

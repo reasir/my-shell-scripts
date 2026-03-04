@@ -23,6 +23,7 @@ _DEPENDENCIES=(
     "../lib/args.bash"
     "../lib/init.bash"
     "../lib/colors.bash"
+    "../lib/messages.bash"
 )
 
 
@@ -124,11 +125,6 @@ print_version() {
     fi
 }
 
-die() {
-    printf '%s: error: %s\n' "${_S_INVOKED_NAME}" "$1" >&2
-    exit 1
-}
-
 parse_args() {
     _NAME="World"
 
@@ -138,7 +134,7 @@ parse_args() {
     local getopt_test_rc=0
     getopt --test > /dev/null 2>&1 && getopt_test_rc=$? || getopt_test_rc=$?
     if [[ $getopt_test_rc -ne 4 ]]; then
-        die "GNU getopt is required but not found"
+        _echo_critical "GNU getopt is required but not found"
     fi
 
     local -r SHORT_OPTS="hvn:"
@@ -173,7 +169,7 @@ parse_args() {
                 break
                 ;;
             *)
-                die "Unexpected error parsing arguments"
+                _echo_critical "Unexpected error parsing arguments"
                 ;;
         esac
     done

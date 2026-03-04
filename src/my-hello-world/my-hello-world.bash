@@ -22,12 +22,13 @@ _S_VERSION="2.0.1"
 
 
 #
-# Load libraries.
+# Load dependency libraries.
 #
 
 _DEPENDENCIES=(
     "../lib/args.bash"
     "../lib/init.bash"
+    "../lib/colors.bash"
 )
 
 # Define directory of a script file.
@@ -102,11 +103,13 @@ ${_S_DESCRIPTION}
 Options:
   -h, --help      Show this help message and exit
   -n, --name NAME Greet the specified name instead of "World"
+      --no-color  Disable colored output
   -v, --version   Show version information and exit
 
 Examples:
   ${_S_INVOKED_NAME}
   ${_S_INVOKED_NAME} --name Alice
+  ${_S_INVOKED_NAME} --no-color
   ${_S_INVOKED_NAME} --help
 
 EOF
@@ -147,6 +150,9 @@ parse_args() {
                 _NAME="$2"
                 shift
                 ;;
+            --no-color)
+                _disable_colors
+                ;;
             -v|--version)
                 print_version
                 exit 0
@@ -169,7 +175,7 @@ parse_args() {
 }
 
 main() {
-    echo "Hello, ${_NAME}!"
+    echo "${_C_GREEN}Hello, ${_NAME}!${_C_RESET}"
 }
 
 

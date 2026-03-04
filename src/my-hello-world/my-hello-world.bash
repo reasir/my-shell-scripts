@@ -101,10 +101,12 @@ ${_S_DESCRIPTION}
 
 Options:
   -h, --help      Show this help message and exit
+  -n, --name NAME Greet the specified name instead of "World"
   -v, --version   Show version information and exit
 
 Examples:
   ${_S_INVOKED_NAME}
+  ${_S_INVOKED_NAME} --name Alice
   ${_S_INVOKED_NAME} --help
 
 EOF
@@ -132,11 +134,18 @@ die() {
 }
 
 parse_args() {
+    _NAME="World"
+
     while [[ $# -gt 0 ]]; do
         case "$1" in
             -h|--help)
                 print_usage
                 exit 0
+                ;;
+            -n|--name)
+                [[ $# -lt 2 ]] && die "option '$1' requires an argument"
+                _NAME="$2"
+                shift
                 ;;
             -v|--version)
                 print_version
@@ -160,7 +169,7 @@ parse_args() {
 }
 
 main() {
-    echo "Hello, World!"
+    echo "Hello, ${_NAME}!"
 }
 
 

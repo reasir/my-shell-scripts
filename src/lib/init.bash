@@ -2,7 +2,8 @@
 
 #
 # Functions, flags, etc. for setting-up
-# almost every script
+# almost every script.
+# Also, example for all libraries
 #
 
 # -------------------------------------

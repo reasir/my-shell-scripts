@@ -23,7 +23,7 @@ fi
 #
 
 # Constructing the variable name
-_guard_var_name="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || realpath "${BASH_SOURCE[0]}")"
+_guard_var_name="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || realpath "${BASH_SOURCE[0]}")" # full path to the library
 _guard_var_name="${BASH_SOURCE[0]##*/}" # Remove path
 _guard_var_name="${_guard_var_name%.*}" # Replace all non-alphanumeric characters with underscores
 _guard_var_name="${_guard_var_name^^}" # Convert to uppercase
@@ -32,7 +32,6 @@ _guard_var_name="_LIB_${_guard_var_name}_LOADED" # Final name: "_LIB_LIBNAME_LOA
 
 # If variable is set to `true` - do nothing
 if [[ -n "${!_guard_var_name:-}" ]]; then
-  echo double import
   return 0
 fi
 

@@ -44,6 +44,27 @@ unset _guard_var_name
 # -------------------------------------
 
 # -------------------------------------
+# Execution flags
+
+# "Exit on Error"
+# Quit the script immediately if any of commands fails
+set -o errexit # or `-e`
+
+# "Unset variables"
+# Error when expanding unset variables
+set -o nounset # or `-u`
+
+# "Pipe Failure"
+# Make pipeline retur a failure status if any command within it fails.
+# (by default exit status is the exit status of the last command)
+set -o pipefail
+
+# "ERR Traps"
+# Make `ERR` trap inherited by shell functions, command substitutions, and subshells.
+# (by defalut - only main script body)
+set -o errtrace # or `-E`
+
+# -------------------------------------
 # Variables for script meta logic
 
 # Running script paths

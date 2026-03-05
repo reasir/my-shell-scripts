@@ -20,7 +20,6 @@ _S_VERSION="2.0.1"
 # specific order of loading matters if libs depend on each other)
 #
 _DEPENDENCIES=(
-	"../lib/args.bash"
 	"../lib/init.bash"
 	"../lib/colors.bash"
 	"../lib/messages.bash"

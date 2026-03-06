@@ -41,9 +41,9 @@ readonly "$_guard_var_name"
 unset _guard_var_name
 # -------------------------------------
 
-# Load colors library (relative to this file)
+# Load init library
 _messages_dir="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
-source "${_messages_dir}/colors.bash"
+source "${_messages_dir}/init.bash"
 unset _messages_dir
 
 # Print an informational message (blue "Info:" prefix)

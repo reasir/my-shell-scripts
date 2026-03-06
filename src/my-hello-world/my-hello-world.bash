@@ -11,7 +11,10 @@ readonly _S_FILE_DIR
 
 # Source external libraries
 # (specific order of loading matters if libs depend on each other)
-source "${_S_FILE_DIR}/../lib/init.bash"
+source "${_S_FILE_DIR}/../lib/init.bash" || {
+	echo "Error: Failed to source init.bash" >&2
+	exit 1
+}
 
 # Script description.
 # In the beginning of the file for ease of access.

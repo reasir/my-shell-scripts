@@ -29,12 +29,15 @@ fi
 
 #
 # Prevent Multiple Sourcing by introducing guard variable
-# that is set to `true` when the script first sourced.
+# that is set to `true` when the script is first sourced.
 #
 
 # Constructing guard variable name
-_guard_var_name="$(realpath "${BASH_SOURCE[0]}")" # full path to the library
-_guard_var_name="${_guard_var_name[0]##*/}"       # Remove directories in path
+_guard_var_name="$(realpath -- "${BASH_SOURCE[0]}" 2>/dev/null)" || {
+	echo "ERROR: Failed to resolve path of \`${BASH_SOURCE[0]}\`." >&2
+	return 1
+}
+_guard_var_name="${_guard_var_name##*/}"          # Remove directories in path
 _guard_var_name="${_guard_var_name%.*}"           # Remove extension
 _guard_var_name="${_guard_var_name^^}"            # Convert to uppercase
 _guard_var_name="${_guard_var_name//[^A-Z0-9]/_}" # Replace all non-alphanumeric characters with underscores
@@ -42,11 +45,12 @@ _guard_var_name="_LIB_${_guard_var_name}_LOADED"  # Final name: "_LIB_LIBNAME_LO
 
 # If variable is set to `true` - do nothing
 if [[ -n "${!_guard_var_name:-}" ]]; then
+	unset _guard_var_name
 	return 0
 fi
 
 # Otherwise - set the dynamic variable to true
-printf -v "$_guard_var_name" true
+printf -v "$_guard_var_name" '%s' 'true'
 readonly "$_guard_var_name"
 
 unset _guard_var_name
@@ -57,36 +61,57 @@ unset _guard_var_name
 # -------------------------------------
 # Locale and IFS hardening
 
-export LC_ALL=C.UTF-8 2>/dev/null || export LC_ALL=C
-export LANG=C.UTF-8 2>/dev/null || export LANG=C
+# Prefer a UTF-8 safe locale when available; otherwise fall back to plain C.
+_has_c_utf8='false'
+if builtin command -v locale >/dev/null 2>&1; then
+	while IFS= read -r _locale_name; do
+		case "${_locale_name}" in
+		C.UTF-8 | C.utf8)
+			_has_c_utf8='true'
+			break
+			;;
+		esac
+	done < <(locale -a 2>/dev/null || true)
+fi
+
+if [[ "${_has_c_utf8}" == 'true' ]]; then
+	export LC_ALL=C.UTF-8
+	export LANG=C.UTF-8
+else
+	export LC_ALL=C
+	export LANG=C
+fi
+
+unset _has_c_utf8 _locale_name
+
 IFS=$' \t\n'
 
 # -------------------------------------
 # Execution flags
 
 # "Exit on Error"
-# Quit the script immediately if any of commands fails
+# Quit the script immediately if any command fails.
 set -o errexit # or `-e`
 
 # "Unset variables"
-# Error when expanding unset variables
+# Error when expanding unset variables.
 set -o nounset # or `-u`
 
 # "Pipe Failure"
-# Make pipeline retur a failure status if any command within it fails.
-# (by default exit status is the exit status of the last command)
+# Make a pipeline return a failure status if any command within it fails.
+# (by default the exit status is the exit status of the last command)
 set -o pipefail
 
 # "ERR Traps"
 # Make `ERR` trap inherited by shell functions, command substitutions, and subshells.
-# (by defalut - only main script body)
+# (by default only the main script body)
 set -o errtrace # or `-E`
 
-# Force command substitutions to inherit the -e setting from the parent shell
+# Force command substitutions to inherit the -e setting from the parent shell.
 shopt -s inherit_errexit
 
 # "Noclobber"
-# Don't overwriting existing files when using the standard `>`` output redirection operator.
+# Do not overwrite existing files when using the standard `>` redirection operator.
 # To explicitly override, use `>|`
 set -o noclobber
 
@@ -95,24 +120,22 @@ set -o noclobber
 
 # Running script paths
 # (`_S` means "Script")
-# INVOKED_PATH - script or symlink that was invoked directly of from `$PATH`
-# FILE_PATH - script that symlink is pointing to
+# INVOKED_PATH - raw value of `$0`
+# INVOKED_ABSOLUTE_PATH - absolute path of the invoked script or symlink
+# FILE_PATH - canonical file path after resolving symlinks
 _S_INVOKED_PATH="$0"
 readonly _S_INVOKED_PATH
 
 _S_INVOKED_ABSOLUTE_PATH="$(realpath -s "$0")"
 readonly _S_INVOKED_ABSOLUTE_PATH
 
-_S_INVOKED_NAME="$(basename "$_S_INVOKED_PATH")"
+_S_INVOKED_NAME="$(basename -- "$_S_INVOKED_PATH")"
 readonly _S_INVOKED_NAME
 
-_S_FILE_PATH="$(realpath "${_S_INVOKED_PATH}")"
+_S_FILE_ABSOLUTE_PATH="$(realpath "${_S_INVOKED_PATH}")"
 readonly _S_FILE_PATH
 
-_S_FILE_ABSOLUTE_PATH="$(realpath "${_S_FILE_PATH}")"
-readonly _S_FILE_ABSOLUTE_PATH
-
-_S_FILE_NAME="$(basename "${_S_FILE_PATH}")"
+_S_FILE_NAME="$(basename -- "${_S_FILE_ABSOLUTE_PATH}")"
 readonly _S_FILE_NAME
 
 # Set installation directories
@@ -183,7 +206,7 @@ _disable_colors() {
 }
 # Define colors
 # Respect NO_COLOR convention (https://no-color.org)
-if [[ -n "${NO_COLOR+set}" || "${TERM:-dumb}" == "dumb" || (! -t 1 && ! -t 2) ]]; then
+if [[ -n "${NO_COLOR+set}" || "${TERM:-dumb}" == "dumb" || (! -t 1 || ! -t 2) ]]; then
 	_disable_colors
 else
 	# Reset
@@ -256,27 +279,27 @@ fi
 
 # Informational message
 _echo-info() {
-	printf '%s%sInfo:%s %s\n' "${_C_BOLD}" "${_C_BLUE}" "${_C_RESET}" "$*"
+	printf '%s%sInfo:%s %s\n' "${_C_BOLD-}" "${_C_BLUE-}" "${_C_RESET-}" "$*"
 }
 
 # Success message
 _echo-success() {
-	printf '%s%sSuccess:%s %s\n' "${_C_BOLD}" "${_C_GREEN}" "${_C_RESET}" "$*"
+	printf '%s%sSuccess:%s %s\n' "${_C_BOLD-}" "${_C_GREEN-}" "${_C_RESET-}" "$*"
 }
 
 # Warning message
 _echo-warning() {
-	printf '%s%sWarning:%s %s\n' "${_C_BOLD}" "${_C_YELLOW}" "${_C_RESET}" "$*"
+	printf '%s%sWarning:%s %s\n' "${_C_BOLD-}" "${_C_YELLOW-}" "${_C_RESET-}" "$*"
 }
 
 # Error message
 _echo-error() {
-	printf '%s%sError:%s %s\n' "${_C_BOLD}" "${_C_RED}" "${_C_RESET}" "$*" >&2
+	printf '%s%sError:%s %s\n' "${_C_BOLD-}" "${_C_RED-}" "${_C_RESET-}" "$*" >&2
 }
 
 # Critical error message (with exit)
 _echo-critical() {
-	printf '%s%sCritical Error:%s %s\n' "${_C_BOLD}" "${_C_RED}" "${_C_RESET}" "$*" >&2
+	printf '%s%sCritical Error:%s %s\n' "${_C_BOLD-}" "${_C_RED-}" "${_C_RESET-}" "$*" >&2
 	exit 1
 }
 
@@ -284,27 +307,46 @@ _echo-critical() {
 # Control functions
 
 _terminate_if_sourced() {
-	# `${BASH_SOURCE[1]}` is the file that CALLED this function
-	# `$0` is the name of the process (the script if run, or 'bash' if sourced)
-	if ! [[ "${BASH_SOURCE[1]}" -ef "$0" ]]; then
-		_echo-error "\`$(basename "${BASH_SOURCE[1]}")\` must be executed, not sourced."
+	local _top_caller="${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}"
+
+	if ! [[ "${_top_caller}" -ef "$0" ]]; then
+		_echo-error "\`$(basename -- "${_top_caller}")\` must be executed, not sourced."
 		return 1
 	fi
 }
 
 _terminate_if_privileged() {
-	# Check if the Effective User ID (EUID) is 0 (root)
-	# Use 'id -u' as a fallback if the $EUID variable is not set
-	if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+	if ((EUID == 0)); then
 		_echo-critical "This script must not be run as root or with sudo."
 	fi
 }
 
 _terminate_if_unprivileged() {
-	# Check if the Effective User ID (EUID) is NOT 0
-	# Use 'id -u' as a fallback if the $EUID variable is not set
-	if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
+	if ((EUID != 0)); then
 		_echo-critical "This script must be run as root or with sudo."
+	fi
+}
+
+# Verify that all required executables are available in PATH.
+# Usage: _require_commands cmd1 cmd2 cmd3 ...
+_require_commands() {
+	if [[ $# -eq 0 ]]; then
+		_echo-error "_require_commands: no arguments provided."
+		return 1
+	fi
+
+	local -a missing=()
+	local cmd
+
+	for cmd in "$@"; do
+		if ! command -v "${cmd}" >/dev/null 2>&1; then
+			_echo-error "Required command not found: \`${cmd}\`"
+			missing+=("${cmd}")
+		fi
+	done
+
+	if [[ ${#missing[@]} -gt 0 ]]; then
+		_echo-critical "Missing ${#missing[@]} required command(s): ${missing[*]}"
 	fi
 }
 
@@ -335,3 +377,14 @@ _ask-yes-no() {
 		esac
 	done
 }
+
+_require_commands \
+	"realpath" \
+	"basename" \
+	"locale" \
+	"echo" \
+	"printf" \
+	"uname" \
+	"set" \
+	"unset" \
+	"command"

@@ -96,11 +96,11 @@ _S_FILE_NAME="$(basename "$_S_FILE_PATH")"
 readonly _S_FILE_NAME=
 
 # Set installation directories
-INSTALLATION_DIR="${HOME}/.local/bash/my-shell-scripts" # (TODO: temp)
-readonly INSTALLATION_DIR
+# INSTALLATION_DIR="${HOME}/.local/bash/my-shell-scripts" # (TODO: temp)
+# readonly INSTALLATION_DIR
 
-BIN_DIR="${HOME}/.local/bin"
-readonly BIN_DIR
+# BIN_DIR="${HOME}/.local/bin"
+# readonly BIN_DIR
 
 # -------------------------------------
 # Control functions

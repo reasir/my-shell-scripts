@@ -95,7 +95,7 @@ parse_args() {
 	local getopt_test_rc=0
 	getopt --test >/dev/null 2>&1 && getopt_test_rc=$? || getopt_test_rc=$?
 	if [[ $getopt_test_rc -ne 4 ]]; then
-		_echo_critical "GNU getopt is required but not found"
+		_echo-critical "GNU getopt is required but not found"
 	fi
 
 	local -r SHORT_OPTS="hvn:"
@@ -130,7 +130,7 @@ parse_args() {
 			break
 			;;
 		*)
-			_echo_critical "Unexpected error parsing arguments"
+			_echo-critical "Unexpected error parsing arguments"
 			;;
 		esac
 	done

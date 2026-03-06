@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 
-# Source library scripts
-SCRIPT_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
-source "${SCRIPT_DIR}/../lib/init.bash"
+# Source external libraries
+_S_FILE_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
+readonly _S_FILE_DIR
+source "${_S_FILE_DIR}/../lib/init.bash"
 
 echo
 echo -e "Styles:"

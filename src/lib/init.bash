@@ -9,10 +9,7 @@
 # -------------------------------------
 # Boilerplate code for all `lib` scripts
 
-#
 # Prevent Direct Execution
-#
-
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 	echo "ERROR: \`${BASH_SOURCE[0]}\` is a library and must be sourced, not executed." >&2
 	exit 1
@@ -23,13 +20,13 @@ fi
 # that is set to `true` when the script first sourced.
 #
 
-# Constructing the variable name
-_guard_var_name="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || realpath "${BASH_SOURCE[0]}")" # full path to the library
-_guard_var_name="${BASH_SOURCE[0]##*/}"                                                          # Remove path
-_guard_var_name="${_guard_var_name%.*}"                                                          # Replace all non-alphanumeric characters with underscores
-_guard_var_name="${_guard_var_name^^}"                                                           # Convert to uppercase
-_guard_var_name="${_guard_var_name//[^A-Z0-9]/_}"                                                # Remove all non-alphanumeric characters
-_guard_var_name="_LIB_${_guard_var_name}_LOADED"                                                 # Final name: "_LIB_LIBNAME_LOADED"
+# Constructing guard variable name
+_guard_var_name="$(realpath "${BASH_SOURCE[0]}")" # full path to the library
+_guard_var_name="${_guard_var_name[0]##*/}"       # Remove directories in path
+_guard_var_name="${_guard_var_name%.*}"           # Remove extension
+_guard_var_name="${_guard_var_name^^}"            # Convert to uppercase
+_guard_var_name="${_guard_var_name//[^A-Z0-9]/_}" # Replace all non-alphanumeric characters with underscores
+_guard_var_name="_LIB_${_guard_var_name}_LOADED"  # Final name: "_LIB_LIBNAME_LOADED"
 
 # If variable is set to `true` - do nothing
 if [[ -n "${!_guard_var_name:-}" ]]; then
@@ -44,10 +41,19 @@ unset _guard_var_name
 # -------------------------------------
 
 # -------------------------------------
+# Locale and IFS hardening
+
+export LC_ALL=C.UTF-8 2>/dev/null || export LC_ALL=C
+export LANG=C.UTF-8 2>/dev/null || export LANG=C
+IFS=$' \t\n'
+
+# -------------------------------------
 # Variables for script meta logic
 
 # Running script paths
 # (`_S` means "Script")
+# INVOKED_PATH - script or symlink that was invoked directly of from `$PATH`
+# FILE_PATH - script that symlink is pointing to
 _S_INVOKED_PATH="$0"
 readonly _S_INVOKED_PATH
 
@@ -57,21 +63,21 @@ readonly _S_INVOKED_ABSOLUTE_PATH
 _S_INVOKED_NAME="$(basename "$_S_INVOKED_PATH")"
 readonly _S_INVOKED_NAME
 
-_S_FILE_PATH="$(readlink -f "$0")"
+_S_FILE_PATH="$(realpath "${_S_INVOKED_PATH}")"
 readonly _S_FILE_PATH
 
-_S_FILE_ABSOLUTE_PATH=$(realpath -s "$_S_FILE_PATH")
+_S_FILE_ABSOLUTE_PATH="$(realpath "${_S_FILE_PATH}")"
 readonly _S_FILE_ABSOLUTE_PATH
 
-_S_FILE_NAME="$(basename "$_S_FILE_PATH")"
-readonly _S_FILE_NAME=
+_S_FILE_NAME="$(basename "${_S_FILE_PATH}")"
+readonly _S_FILE_NAME
 
 # Set installation directories
-# INSTALLATION_DIR="${HOME}/.local/bash/my-shell-scripts" # (TODO: temp)
-# readonly INSTALLATION_DIR
+_S_INSTALLATION_DIR="${HOME}/.local/bash/my-shell-scripts" # (TODO: temp)
+readonly _S_INSTALLATION_DIR
 
-# BIN_DIR="${HOME}/.local/bin"
-# readonly BIN_DIR
+_S_BIN_DIR="${HOME}/.local/bin"
+readonly _S_BIN_DIR
 
 # -------------------------------------
 # Execution flags
@@ -232,18 +238,42 @@ else
 fi
 
 # -------------------------------------
+# Echo functions
+
+# Informational message
+_echo-info() {
+	printf '%s%sInfo:%s %s\n' "${_C_BOLD}" "${_C_BLUE}" "${_C_RESET}" "$*"
+}
+
+# Success message
+_echo-success() {
+	printf '%s%sSuccess:%s %s\n' "${_C_BOLD}" "${_C_GREEN}" "${_C_RESET}" "$*"
+}
+
+# Warning message
+_echo-warning() {
+	printf '%s%sWarning:%s %s\n' "${_C_BOLD}" "${_C_YELLOW}" "${_C_RESET}" "$*"
+}
+
+# Error message
+_echo-error() {
+	printf '%s%sError:%s %s\n' "${_C_BOLD}" "${_C_RED}" "${_C_RESET}" "$*" >&2
+}
+
+# Critical error message (with exit)
+_echo-critical() {
+	printf '%s%sCritical Error:%s %s\n' "${_C_BOLD}" "${_C_RED}" "${_C_RESET}" "$*" >&2
+	exit 1
+}
+
+# -------------------------------------
 # Control functions
 
 _terminate_if_sourced() {
-	# Check if the script path matches the execution context name
-
-	# ${BASH_SOURCE[1]} is the file that CALLED this function
-	# $0 is the name of the process (the script if run, or 'bash' if sourced)
-
-	# Check if the caller file is the same valid file as the process $0
-	# '-ef' verifies they point to the same device and inode numbers
+	# `${BASH_SOURCE[1]}` is the file that CALLED this function
+	# `$0` is the name of the process (the script if run, or 'bash' if sourced)
 	if ! [[ "${BASH_SOURCE[1]}" -ef "$0" ]]; then
-		echo "ERROR: \`$(basename "${BASH_SOURCE[1]}")\` must be executed, not sourced." >&2
+		_echo-error "\`$(basename "${BASH_SOURCE[1]}")\` must be executed, not sourced."
 		return 1
 	fi
 }
@@ -252,8 +282,7 @@ _terminate_if_privileged() {
 	# Check if the Effective User ID (EUID) is 0 (root)
 	# Use 'id -u' as a fallback if the $EUID variable is not set
 	if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
-		echo "ERROR: This script must not be run as root or with sudo." >&2
-		exit 1
+		_echo-critical "This script must not be run as root or with sudo."
 	fi
 }
 
@@ -261,7 +290,31 @@ _terminate_if_unprivileged() {
 	# Check if the Effective User ID (EUID) is NOT 0
 	# Use 'id -u' as a fallback if the $EUID variable is not set
 	if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
-		echo "ERROR: This script must be run as root or with sudo." >&2
-		exit 1
+		_echo-critical "This script must be run as root or with sudo."
 	fi
+}
+
+# Ask a yes/no question. Default answer is No.
+# Usage: _ask-yes-no ["Custom question?"]
+# Returns: 0 if yes, 1 if no
+_ask-yes-no() {
+	local question="${1:-Are you sure?}"
+	local answer
+
+	# Fail gracefully if not running interactively
+	if [[ ! -t 0 ]]; then
+		_echo-warning "Non-interactive shell detected. Defaulting to 'No'."
+		return 1
+	fi
+
+	while true; do
+		printf '%s%s%s [y/N]: ' "${_C_BOLD}" "$question" "${_C_RESET}"
+		read -r answer
+
+		case "${answer,,}" in # convert to lowercase
+		y | yes) return 0 ;;
+		n | no | "") return 1 ;; # empty = default No
+		*) _echo-warning "Please answer 'y' or 'n'." ;;
+		esac
+	done
 }

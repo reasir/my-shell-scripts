@@ -12,7 +12,6 @@ readonly _S_FILE_DIR
 # Source external libraries
 # (specific order of loading matters if libs depend on each other)
 source "${_S_FILE_DIR}/../lib/init.bash"
-source "${_S_FILE_DIR}/../lib/messages.bash"
 
 # Script description.
 # In the beginning of the file for ease of access.
@@ -73,13 +72,13 @@ EOF
 print_version() {
 	printf '%s v.%s' "${_S_INVOKED_NAME%%.*}" "${_S_VERSION}"
 
-	if [[ "$_S_FILE_ABSOLUTE_PATH" == "$INSTALLATION_DIR"/* ]]; then
+	if [[ "$_S_FILE_ABSOLUTE_PATH" == "$	"/* ]]; then
 		printf " (installed version"
 	else
-		printf " (not installed version"
+		printf " (non-installed version"
 	fi
 
-	if [[ "$_S_INVOKED_ABSOLUTE_PATH" == "$BIN_DIR"/* ]]; then
+	if [[ "$_S_INVOKED_ABSOLUTE_PATH" == "$_S_BIN_DIR"/* ]]; then
 		printf ", \$PATH)\n"
 	else
 		printf ")\n"

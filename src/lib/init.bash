@@ -2,7 +2,7 @@
 
 #
 # Functions, flags, etc. for setting-up.
-# Must be sourced in every script
+# Must be sourced in every script and library
 # Also, example for all libraries
 #
 
@@ -63,6 +63,14 @@ set -o pipefail
 # Make `ERR` trap inherited by shell functions, command substitutions, and subshells.
 # (by defalut - only main script body)
 set -o errtrace # or `-E`
+
+# Force command substitutions to inherit the -e setting from the parent shell
+shopt -s inherit_errexit
+
+# "Noclobber"
+# Don't overwriting existing files when using the standard `>`` output redirection operator.
+# To explicitly override, use `>|`
+set -o noclobber
 
 # -------------------------------------
 # Variables for script meta logic

@@ -27,6 +27,7 @@ Also, example for other scripts.
 # `my-shell-scripts` suite (TODO).
 #
 _S_VERSION="2.0.1"
+readonly _S_VERSION="${_S_VERSION}"
 
 # Trim new lines on the sides of the descriptions
 shopt -s extglob                             # Set "Extended Globbing" for pattern `+($'\n')` to work
@@ -34,9 +35,6 @@ _S_DESCRIPTION="${_S_DESCRIPTION##+($'\n')}" # Trim beginning of the string
 _S_DESCRIPTION="${_S_DESCRIPTION%%+($'\n')}" # Trim the end of the string
 shopt -u extglob                             # Unset "Extended Globbing"
 readonly _S_DESCRIPTION="${_S_DESCRIPTION}"
-
-# Make internal variables unchangeable
-readonly _S_VERSION="${_S_VERSION}"
 
 # Terminate if this script sourced.
 # If `_terminate_if_sourced` returns 1 - terminate the execution of the script

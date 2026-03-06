@@ -10,11 +10,11 @@ echo -e "    Normal ${_C_BOLD}Bold${_C_RESET}  ${_C_DIM}Dim${_C_RESET}  ${_C_ITA
 
 echo
 echo -e "Foreground:"
-printf "    ${_C_BLACK}■ Black${_C_RESET}      ${_C_RED}■ Red${_C_RESET}        ${_C_GREEN}■ Green${_C_RESET}      ${_C_YELLOW}■ Yellow${_C_RESET}\n"
-printf "    ${_C_BLUE}■ Blue${_C_RESET}       ${_C_MAGENTA}■ Magenta${_C_RESET}    ${_C_CYAN}■ Cyan${_C_RESET}       ${_C_WHITE}■ White${_C_RESET}\n"
+echo -e "    ${_C_BLACK}■ Black${_C_RESET}      ${_C_RED}■ Red${_C_RESET}        ${_C_GREEN}■ Green${_C_RESET}      ${_C_YELLOW}■ Yellow${_C_RESET}"
+echo -e "    ${_C_BLUE}■ Blue${_C_RESET}       ${_C_MAGENTA}■ Magenta${_C_RESET}    ${_C_CYAN}■ Cyan${_C_RESET}       ${_C_WHITE}■ White${_C_RESET}"
 echo
-printf "    ${_C_BRBLACK}■ BrBlack${_C_RESET}   ${_C_BRRED}■ BrRed${_C_RESET}      ${_C_BRGREEN}■ BrGreen${_C_RESET}    ${_C_BRYELLOW}■ BrYellow${_C_RESET}\n"
-printf "    ${_C_BRBLUE}■ BrBlue${_C_RESET}    ${_C_BRMAGENTA}■ BrMagenta${_C_RESET}  ${_C_BRCYAN}■ BrCyan${_C_RESET}     ${_C_BRWHITE}■ BrWhite${_C_RESET}\n"
+echo -e "    ${_C_BRBLACK}■ BrBlack${_C_RESET}   ${_C_BRRED}■ BrRed${_C_RESET}      ${_C_BRGREEN}■ BrGreen${_C_RESET}    ${_C_BRYELLOW}■ BrYellow${_C_RESET}"
+echo -e "    ${_C_BRBLUE}■ BrBlue${_C_RESET}    ${_C_BRMAGENTA}■ BrMagenta${_C_RESET}  ${_C_BRCYAN}■ BrCyan${_C_RESET}     ${_C_BRWHITE}■ BrWhite${_C_RESET}"
 
 echo
 echo -e "          ${_C_DIM} Blk    Red    Grn    Yel    Blu    Mag    Cyn    Wht   BrBlk  BrRed  BrGrn  BrYel  BrBlu  BrMag  BrCyn  BrWht${_C_RESET}"

@@ -7,7 +7,19 @@
 #
 
 # -------------------------------------
-# Boilerplate code for all `lib` scripts
+# Boilerplate section for all `lib` scripts
+
+# Check Bash version
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+	echo "ERROR: Bash 4.4+ is required." >&2
+	return 1
+fi
+
+# Check Kernel
+if [[ "$(uname -s)" != "Linux" ]]; then
+	echo "ERROR: Linux kernel is required." >&2
+	return 1
+fi
 
 # Prevent Direct Execution
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
@@ -38,6 +50,8 @@ printf -v "$_guard_var_name" true
 readonly "$_guard_var_name"
 
 unset _guard_var_name
+
+# End boilerplate section
 # -------------------------------------
 
 # -------------------------------------
@@ -46,6 +60,35 @@ unset _guard_var_name
 export LC_ALL=C.UTF-8 2>/dev/null || export LC_ALL=C
 export LANG=C.UTF-8 2>/dev/null || export LANG=C
 IFS=$' \t\n'
+
+# -------------------------------------
+# Execution flags
+
+# "Exit on Error"
+# Quit the script immediately if any of commands fails
+set -o errexit # or `-e`
+
+# "Unset variables"
+# Error when expanding unset variables
+set -o nounset # or `-u`
+
+# "Pipe Failure"
+# Make pipeline retur a failure status if any command within it fails.
+# (by default exit status is the exit status of the last command)
+set -o pipefail
+
+# "ERR Traps"
+# Make `ERR` trap inherited by shell functions, command substitutions, and subshells.
+# (by defalut - only main script body)
+set -o errtrace # or `-E`
+
+# Force command substitutions to inherit the -e setting from the parent shell
+shopt -s inherit_errexit
+
+# "Noclobber"
+# Don't overwriting existing files when using the standard `>`` output redirection operator.
+# To explicitly override, use `>|`
+set -o noclobber
 
 # -------------------------------------
 # Variables for script meta logic
@@ -78,35 +121,6 @@ readonly _S_INSTALLATION_DIR
 
 _S_BIN_DIR="${HOME}/.local/bin"
 readonly _S_BIN_DIR
-
-# -------------------------------------
-# Execution flags
-
-# "Exit on Error"
-# Quit the script immediately if any of commands fails
-set -o errexit # or `-e`
-
-# "Unset variables"
-# Error when expanding unset variables
-set -o nounset # or `-u`
-
-# "Pipe Failure"
-# Make pipeline retur a failure status if any command within it fails.
-# (by default exit status is the exit status of the last command)
-set -o pipefail
-
-# "ERR Traps"
-# Make `ERR` trap inherited by shell functions, command substitutions, and subshells.
-# (by defalut - only main script body)
-set -o errtrace # or `-E`
-
-# Force command substitutions to inherit the -e setting from the parent shell
-shopt -s inherit_errexit
-
-# "Noclobber"
-# Don't overwriting existing files when using the standard `>`` output redirection operator.
-# To explicitly override, use `>|`
-set -o noclobber
 
 # -------------------------------------
 # Colors
@@ -169,7 +183,7 @@ _disable_colors() {
 }
 # Define colors
 # Respect NO_COLOR convention (https://no-color.org)
-if [[ -n "${NO_COLOR+set}" ]]; then
+if [[ -n "${NO_COLOR+set}" || "${TERM:-dumb}" == "dumb" || (! -t 1 && ! -t 2) ]]; then
 	_disable_colors
 else
 	# Reset
@@ -308,12 +322,15 @@ _ask-yes-no() {
 	fi
 
 	while true; do
-		printf '%s%s%s [y/N]: ' "${_C_BOLD}" "$question" "${_C_RESET}"
-		read -r answer
+		printf '%s%s%s [y/N]: ' "${_C_BOLD}" "${question}" "${_C_RESET}"
+		if ! IFS= read -r answer; then
+			_echo-warning "No input received. Defaulting to 'No'."
+			return 1
+		fi
 
-		case "${answer,,}" in # convert to lowercase
+		case "${answer,,}" in
 		y | yes) return 0 ;;
-		n | no | "") return 1 ;; # empty = default No
+		n | no | "") return 1 ;;
 		*) _echo-warning "Please answer 'y' or 'n'." ;;
 		esac
 	done

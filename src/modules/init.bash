@@ -181,7 +181,9 @@ if [[ -n "${NO_COLOR:-}" || "${TERM:-dumb}" == "dumb" || (! -t 1 || ! -t 2) ]]; 
 	_disable_colors
 else
 	# Reset
-	_C_RESET=$'\033[0m'
+	_C_RESET=$'\033[0m' # Reset all
+	_C_RESET_FG=$'\033[39m'
+	_C_RESET_BG=$'\033[49m'
 
 	# Regular Styles
 	_C_BOLD=$'\033[1m'

@@ -5,22 +5,29 @@
 #
 # Use `realpath ` because it returns an absolute canonical path,
 # (resolving symlinks), the surrounding `cd`` and `pwd` subshell is redundant in the
-# construction `_S_FILE_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )`
-_S_FILE_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
-readonly _S_FILE_DIR
+# construction `_SCRIPT_FILE_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )`
+_SCRIPT_FILE_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
+readonly _SCRIPT_FILE_DIR
 
-# Source external libraries
-# (specific order of loading matters if libs depend on each other)
-source "${_S_FILE_DIR}/../lib/init.bash" || {
-	echo "Error: Failed to source init.bash" >&2
+# Source loader
+source "${_SCRIPT_FILE_DIR}/../modules/loader.bash" || {
+	printf "CRITICAL ERROR: Failed to source loader module: %s/../lib/loader.bash\n" "${_SCRIPT_FILE_DIR}" >&2
 	exit 1
 }
+
+_loader-import-modules "${_SCRIPT_FILE_DIR}/../modules/init.bash"
+
+set -Eeu -o pipefail -o noclobber
+shopt -s inherit_errexit
+LC_ALL="C.UTF-8"
+
+_require_commands "getopt"1
 
 # Script description.
 # In the beginning of the file for ease of access.
 # Will be used with options `-h, --help`
 #
-_S_DESCRIPTION="
+_SCRIPT_DESCRIPTION="
 A simple \"Hello World\".
 Also, example for other scripts.
 "
@@ -29,30 +36,29 @@ Also, example for other scripts.
 # Will be used to calculate the version of a whole
 # `my-shell-scripts` suite (TODO).
 #
-_S_VERSION="2.0.1"
-readonly _S_VERSION="${_S_VERSION}"
+_SCRIPT_VERSION="2.0.1"
+readonly _SCRIPT_VERSION="${_SCRIPT_VERSION}"
 
 # Trim new lines on the sides of the descriptions
-shopt -s extglob                             # Set "Extended Globbing" for pattern `+($'\n')` to work
-_S_DESCRIPTION="${_S_DESCRIPTION##+($'\n')}" # Trim beginning of the string
-_S_DESCRIPTION="${_S_DESCRIPTION%%+($'\n')}" # Trim the end of the string
-shopt -u extglob                             # Unset "Extended Globbing"
-readonly _S_DESCRIPTION="${_S_DESCRIPTION}"
+shopt -s extglob                                       # Set "Extended Globbing" for pattern `+($'\n')` to work
+_SCRIPT_DESCRIPTION="${_SCRIPT_DESCRIPTION##+($'\n')}" # Trim beginning of the string
+_SCRIPT_DESCRIPTION="${_SCRIPT_DESCRIPTION%%+($'\n')}" # Trim the end of the string
+shopt -u extglob                                       # Unset "Extended Globbing"
+readonly _SCRIPT_DESCRIPTION="${_SCRIPT_DESCRIPTION}"
 
 # Terminate if this script sourced.
 # If `_terminate_if_sourced` returns 1 - terminate the execution of the script
 # '2>/dev/null' - suppress errors if 'return' is attempted in a context where it is invalid.
 # 'exit 1' serves as a final fallback to ensure termination.
-_terminate_if_sourced || (return 1 2>/dev/null)
+_terminate_if_calling_script_is_sourced || (return 1 2>/dev/null)
 
-# Terminate if running as `root` or with `sudo`:
-_terminate_if_privileged
+_terminate_if_calling_script_is_unprivileged
 
 print_usage() {
 	cat <<EOF
-Usage: ${_S_INVOKED_NAME} [OPTIONS]
+Usage: ${_SCRIPT_INVOKED_NAME} [OPTIONS]
 
-${_S_DESCRIPTION}
+${_SCRIPT_DESCRIPTION}
 
 Options:
   -n, --name NAME  Greet the specified name instead of "World"
@@ -62,50 +68,75 @@ Options:
   -v, --version    Show version information and exit
 
 Examples:
-  ${_S_INVOKED_NAME}
-  ${_S_INVOKED_NAME} --name Alice
-  ${_S_INVOKED_NAME} --no-color
-  ${_S_INVOKED_NAME} --help
+  ${_SCRIPT_INVOKED_NAME}
+  ${_SCRIPT_INVOKED_NAME} --name Alice
+  ${_SCRIPT_INVOKED_NAME} --no-color
+  ${_SCRIPT_INVOKED_NAME} --help
 
 EOF
 }
 
 print_version() {
-	printf '%s v.%s' "${_S_INVOKED_NAME%%.*}" "${_S_VERSION}"
+	printf '%s v.%s' "${_SCRIPT_INVOKED_NAME%%.*}" "${_SCRIPT_VERSION}"
 
-	if [[ "$_S_FILE_ABSOLUTE_PATH" == "$	"/* ]]; then
+	if [[ "${_SCRIPT_FILE_ABSOLUTE_PATH}" == "${_SCRIPT_INSTALLATION_DIR}"/* ]]; then
 		printf " (installed version"
 	else
 		printf " (non-installed version"
 	fi
 
-	if [[ "$_S_INVOKED_ABSOLUTE_PATH" == "$_S_BIN_DIR"/* ]]; then
-		printf ", \$PATH)\n"
+	if [[ "${_SCRIPT_INVOKED_ABSOLUTE_PATH}" == "${_SCRIPT_BIN_DIR}"/* ]]; then
+		printf ", in \$PATH)\n"
 	else
 		printf ")\n"
 	fi
 }
 
-parse_args() {
-	_NAME="World"
+_script-parse-args() {
 
-	# Ensure GNU getopt is available
-	# GNU `getopt --test` exits with code 4 on success.
-	# Capture the exit code in a way that doesn't trip `set -e`.
-	local getopt_test_rc=0
-	getopt --test >/dev/null 2>&1 && getopt_test_rc=$? || getopt_test_rc=$?
-	if [[ $getopt_test_rc -ne 4 ]]; then
-		_echo-critical "GNU getopt is required but not found"
+	# define parameters for `GNU Getopt` to parse.
+	local -r _script_short_parameters="hvn:"
+	local -r _script_long_parameters="help,version,no-color,name:"
+
+	# Set default values for arguments
+	local _script_parameter_name="World"
+
+	# ----------------------------------------
+	# Boiler plate for every `_script-parse-args` function definition
+
+	# Isolate `set` options to the scope of the current function.
+	# `local -` restores set options on function return (Bash 5+).
+	local -
+	set -Eeu -o pipefail -o noclobber
+
+	# Capture full shopt state and schedule its restoration on function return.
+	# Using a temp variable avoids quoting/escaping hazards with eval.
+	local _saved_shopt
+	_saved_shopt=$(shopt -p)
+
+	# Enable inherit_errexit so command substitutions in sourced modules
+	# inherit the errexit (set -e) setting.
+	shopt -s inherit_errexit
+
+	# Save and override LC_ALL
+	local _lc_all_was_set=0
+	[[ -v LC_ALL ]] && _loader_lc_all_was_set=1
+	local _saved_lc="${LC_ALL:-}"
+	LC_ALL="C.UTF-8"
+
+	if ((_loader_lc_all_was_set)); then
+		trap "eval $(printf '%q' "${_saved_shopt}"); LC_ALL=$(printf '%q' "${_saved_lc}")" RETURN
+	else
+		trap "eval $(printf '%q' "${_saved_shopt}"); unset LC_ALL" RETURN
 	fi
 
-	local -r SHORT_OPTS="hvn:"
-	local -r LONG_OPTS="help,version,no-color,name:"
+	_require_commands "getopt"
 
 	local parsed
-	parsed=$(getopt --options "$SHORT_OPTS" --longoptions "$LONG_OPTS" --name "${_S_INVOKED_NAME}" -- "$@") ||
+	parsed=$(getopt --options "$_script_short_parameters" --longoptions "$_script_long_parameters" --name "${_SCRIPT_INVOKED_NAME}" -- "$@") ||
 		exit 1
 
-	eval set -- "$parsed" # `set --` replaces script's arguments with parsed
+	eval set -- "$parsed" # `set --` replaces script's received arguments with parsed ones
 
 	while true; do
 		case "$1" in
@@ -122,7 +153,7 @@ parse_args() {
 			shift
 			;;
 		-n | --name)
-			_NAME="$2"
+			_script_parameter_name="$2"
 			shift 2 # first - past argument, second - past value
 			;;
 		--)
@@ -139,7 +170,8 @@ parse_args() {
 }
 
 main() {
-	echo "${_C_GREEN}Hello, ${_NAME}!${_C_RESET}"
+	# TODO # echo "$_my_hello_world_bash_LIBS_LOADED"
+	_echo-info "Hello, ${_script_parameter_name}!"
 }
 
-parse_args "$@"
+_script-parse-args "$@"

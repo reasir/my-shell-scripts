@@ -1,0 +1,6 @@
+# Without margins
+convert -density 300 input.png -resize 2480x3508 -gravity North -background white -extent 2480x3508 png:- | img2pdf -o output.pdf
+
+# With 1mm. margins and jpg compression
+convert -size 2480x3508 xc:white \( input.png -resize 2456x3484 \) -gravity North -geometry +0+12 -composite -quality 85 jpeg:- | img2pdf -o output.pdf
+

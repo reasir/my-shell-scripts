@@ -88,43 +88,27 @@ print_version() {
 	fi
 }
 
-_script-parse-args() {
+_script-parse-args() (
 
 	# define parameters for `GNU Getopt` to parse.
 	local -r _script_short_parameters="hvn:"
 	local -r _script_long_parameters="help,version,no-color,name:"
 
 	# Set default values for arguments
+	# shellcheck disable=SC2030
 	local _script_parameter_name="World"
 
 	# ----------------------------------------
 	# Boiler plate for every `_script-parse-args` function definition
 
-	# Isolate `set` options to the scope of the current function.
-	# `local -` restores set options on function return (Bash 5+).
-	local -
 	set -Eeu -o pipefail -o noclobber
-
-	# Capture full shopt state and schedule its restoration on function return.
-	# Using a temp variable avoids quoting/escaping hazards with eval.
-	local _saved_shopt
-	_saved_shopt=$(shopt -p)
 
 	# Enable inherit_errexit so command substitutions in sourced modules
 	# inherit the errexit (set -e) setting.
 	shopt -s inherit_errexit
 
-	# Save and override LC_ALL
-	local _lc_all_was_set=0
-	[[ -v LC_ALL ]] && _lc_all_was_set=1
-	local _saved_lc="${LC_ALL:-}"
+	# Override LC_ALL
 	LC_ALL="C.UTF-8"
-
-	if ((_lc_all_was_set)); then
-		trap "eval $(printf '%q' "${_saved_shopt}"); LC_ALL=$(printf '%q' "${_saved_lc}")" RETURN
-	else
-		trap "eval $(printf '%q' "${_saved_shopt}"); unset LC_ALL" RETURN
-	fi
 
 	_require_commands "getopt"
 
@@ -163,10 +147,11 @@ _script-parse-args() {
 	done
 
 	main "$@"
-}
+)
 
 main() {
 	# TODO # echo "$_my_hello_world_bash_LIBS_LOADED"
+	# shellcheck disable=SC2031
 	_echo-info "Hello, ${_script_parameter_name}!"
 }
 

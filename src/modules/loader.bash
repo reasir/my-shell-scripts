@@ -118,6 +118,7 @@ _loader-import-modules() {
 
 		# Source the module; capture and propagate failures
 		_loader_module_source_status=0
+		# shellcheck disable=SC1090
 		source "${_loader_module_absolute_path}" || {
 			_loader_module_source_status=$?
 			printf 'LOADER ERROR: Failed to source module (exit code %d): %s\n' "${_loader_module_source_status}" "${_loader_module_absolute_path}" >&2

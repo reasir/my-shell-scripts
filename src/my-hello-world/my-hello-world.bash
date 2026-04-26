@@ -21,7 +21,7 @@ set -Eeu -o pipefail -o noclobber
 shopt -s inherit_errexit
 LC_ALL="C.UTF-8"
 
-_require_commands "getopt"1
+_require_commands "getopt"
 
 # Script description.
 # In the beginning of the file for ease of access.
@@ -52,7 +52,7 @@ readonly _SCRIPT_DESCRIPTION="${_SCRIPT_DESCRIPTION}"
 # 'exit 1' serves as a final fallback to ensure termination.
 _terminate_if_calling_script_is_sourced || (return 1 2>/dev/null)
 
-_terminate_if_calling_script_is_unprivileged
+_terminate_if_calling_script_is_privileged
 
 print_usage() {
 	cat <<EOF

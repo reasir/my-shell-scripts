@@ -46,9 +46,11 @@ readonly _SCRIPT_DESCRIPTION="${_SCRIPT_DESCRIPTION}"
 # If `_terminate_if_sourced` returns 1 - terminate the execution of the script
 # '2>/dev/null' - suppress errors if 'return' is attempted in a context where it is invalid.
 # 'exit 1' serves as a final fallback to ensure termination.
-_terminate_if_calling_script_is_sourced || (return 1 2>/dev/null)
 
-_terminate_if_calling_script_is_privileged
+# shellcheck disable=SC2317
+_terminate_if_calling_script_is_sourced || { return 1 2>/dev/null || exit 1; }
+# shellcheck disable=SC2317
+_terminate_if_calling_script_is_privileged || { return 1 2>/dev/null || exit 1; }
 
 print_usage() {
 	cat <<EOF

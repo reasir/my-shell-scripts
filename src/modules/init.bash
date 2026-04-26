@@ -273,10 +273,10 @@ _echo-error() {
 
 # Critical error message (with return in sourced context, exit in executed context)
 # IMPORTANT: Callers in scripts should follow with ` || return 1` / ` || exit 1`
-# if `errexit`` is not enabled.
+# if `errexit` is not enabled.
 _echo-critical() {
 	printf '%s%sCritical Error:%s %s\n' "${_C_BOLD}" "${_C_RED}" "${_C_RESET}" "$*" >&2
-	return 1 2>/dev/null
+	return 1
 }
 
 # -------------------------------------
@@ -286,24 +286,26 @@ _echo-critical() {
 _terminate_if_calling_script_is_sourced() {
 	local _top_caller="${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}"
 
-	if ! [[ "${_top_caller}" -ef "$0" ]]; then
-		_echo-error "\`${_top_caller##*/}\` must be executed, not sourced."
-		return 1
-	fi
+    if ! [[ "${_top_caller}" -ef "$0" ]]; then
+        _echo-error "\`${_top_caller##*/}\` must be executed, not sourced."
+        return 1
+    fi
 }
 
 # Terminate if user is `root` or run with `sudo`.
 _terminate_if_calling_script_is_privileged() {
-	if ((EUID == 0)); then
-		_echo-critical "This script must not be run as root or with sudo."
-	fi
+    if ((EUID == 0)); then
+        _echo-critical "This script must not be run as root or with sudo."
+        return 1
+    fi
 }
 
 # Terminate if user is not `root` nor run with `sudo`.
 _terminate_if_calling_script_is_unprivileged() {
-	if ((EUID != 0)); then
-		_echo-critical "This script must be run as root or with sudo."
-	fi
+    if ((EUID != 0)); then
+        _echo-critical "This script must be run as root or with sudo."
+        return 1
+    fi
 }
 
 # Verify that all required executables are available in PATH.
@@ -311,7 +313,6 @@ _terminate_if_calling_script_is_unprivileged() {
 _require_commands() {
 	if [[ $# -eq 0 ]]; then
 		_echo-error "\'_require_commands\': no arguments provided."
-		return 1
 	fi
 
 	local -a missing=()

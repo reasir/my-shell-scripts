@@ -17,10 +17,6 @@ source "${_SCRIPT_FILE_DIR}/../modules/loader.bash" || {
 
 _loader-import-modules "${_SCRIPT_FILE_DIR}/../modules/init.bash"
 
-set -Eeu -o pipefail -o noclobber
-shopt -s inherit_errexit
-LC_ALL="C.UTF-8"
-
 _require_commands "getopt"
 
 # Script description.
@@ -119,12 +115,12 @@ _script-parse-args() {
 	shopt -s inherit_errexit
 
 	# Save and override LC_ALL
-	local _loader_lc_all_was_set=0
-	[[ -v LC_ALL ]] && _loader_lc_all_was_set=1
+	local _lc_all_was_set=0
+	[[ -v LC_ALL ]] && _lc_all_was_set=1
 	local _saved_lc="${LC_ALL:-}"
 	LC_ALL="C.UTF-8"
 
-	if ((_loader_lc_all_was_set)); then
+	if ((_lc_all_was_set)); then
 		trap "eval $(printf '%q' "${_saved_shopt}"); LC_ALL=$(printf '%q' "${_saved_lc}")" RETURN
 	else
 		trap "eval $(printf '%q' "${_saved_shopt}"); unset LC_ALL" RETURN

@@ -1,9 +1,18 @@
 #!/usr/bin/env bash
 
+# Script description.
+# In the beginning of the file for ease of access.
+# Will be used with options `-h, --help`
+#
 _SCRIPT_DESCRIPTION="
 A simple \"Hello World\".
 Also, example for other scripts.
 "
+
+# Script version.
+#
+_SCRIPT_VERSION="2.0.1"
+readonly _SCRIPT_VERSION="${_SCRIPT_VERSION}"
 
 # Define directory of a script file.
 # Ensures the script finds libraries relative to itself, not the user's current folder.
@@ -24,17 +33,9 @@ _loader-import-modules "${_SCRIPT_FILE_DIR}/../modules/init.bash"
 
 _require_commands "getopt"
 
-# Script description.
-# In the beginning of the file for ease of access.
-# Will be used with options `-h, --help`
-#
 
-# Script version.
-# Will be used to calculate the version of a whole
-# `my-shell-scripts` suite (TODO).
-#
-_SCRIPT_VERSION="2.0.1"
-readonly _SCRIPT_VERSION="${_SCRIPT_VERSION}"
+
+
 
 # Trim new lines on the sides of the descriptions
 shopt -s extglob                                       # Set "Extended Globbing" for pattern `+($'\n')` to work

@@ -5,6 +5,9 @@ Preview ANSI text styles, 16-color combinations, and 256-color palettes.
 Useful for checking terminal color support and validating the shared color variables.
 "
 
+_SCRIPT_VERSION='2026-03-06'
+readonly _SCRIPT_VERSION="${_SCRIPT_VERSION}"
+
 
 _SCRIPT_FILE_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
 readonly _SCRIPT_FILE_DIR
@@ -17,10 +20,6 @@ source "${_SCRIPT_FILE_DIR}/../modules/loader.bash" || {
 _loader-import-modules "${_SCRIPT_FILE_DIR}/../modules/init.bash"
 _require_commands "getopt"
 
-
-# Script version.
-_SCRIPT_VERSION='2026-03-06'
-readonly _SCRIPT_VERSION="${_SCRIPT_VERSION}"
 
 # Trim new lines on the sides of the descriptions
 shopt -s extglob

@@ -109,12 +109,6 @@ _set_execution_flags() {
 
 }
 
-_check-kernel() {
-	if [[ "$(uname -s)" != "Linux" ]]; then
-		_echo-critical 'Linux kernel is required.\n'
-		return 1
-	fi
-}
 
 # -------------------------------------
 # Colors
@@ -282,13 +276,19 @@ _echo-critical() {
 # -------------------------------------
 # Control functions
 
+_check-kernel() {
+	if [[ "$(uname -s)" != "Linux" ]]; then
+		_echo-critical 'Linux kernel is required.\n'
+		return 1
+	fi
+}
+
 # Terminate if the top-level script is being sourced rather than executed.
 _terminate_if_calling_script_is_sourced() {
 	local _top_caller="${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}"
 
     if ! [[ "${_top_caller}" -ef "$0" ]]; then
         _echo-error "\`${_top_caller##*/}\` must be executed, not sourced."
-        return 1
     fi
 }
 
@@ -296,7 +296,6 @@ _terminate_if_calling_script_is_sourced() {
 _terminate_if_calling_script_is_privileged() {
     if ((EUID == 0)); then
         _echo-critical "This script must not be run as root or with sudo."
-        return 1
     fi
 }
 
@@ -304,7 +303,6 @@ _terminate_if_calling_script_is_privileged() {
 _terminate_if_calling_script_is_unprivileged() {
     if ((EUID != 0)); then
         _echo-critical "This script must be run as root or with sudo."
-        return 1
     fi
 }
 

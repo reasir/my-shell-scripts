@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 
+_SCRIPT_DESCRIPTION="
+A simple \"Hello World\".
+Also, example for other scripts.
+"
+
 # Define directory of a script file.
 # Ensures the script finds libraries relative to itself, not the user's current folder.
 #
@@ -23,10 +28,6 @@ _require_commands "getopt"
 # In the beginning of the file for ease of access.
 # Will be used with options `-h, --help`
 #
-_SCRIPT_DESCRIPTION="
-A simple \"Hello World\".
-Also, example for other scripts.
-"
 
 # Script version.
 # Will be used to calculate the version of a whole

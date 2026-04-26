@@ -56,7 +56,7 @@ _terminate_if_calling_script_is_privileged
 
 print_usage() {
 	cat <<EOF
-Usage: ${_SCRIPT_INVOKED_NAME} [OPTIONS]
+Usage: ${_SCRIPT_INVOKED_BASENAME} [OPTIONS]
 
 ${_SCRIPT_DESCRIPTION}
 
@@ -68,16 +68,16 @@ Options:
   -v, --version    Show version information and exit
 
 Examples:
-  ${_SCRIPT_INVOKED_NAME}
-  ${_SCRIPT_INVOKED_NAME} --name Alice
-  ${_SCRIPT_INVOKED_NAME} --no-color
-  ${_SCRIPT_INVOKED_NAME} --help
+  ${_SCRIPT_INVOKED_BASENAME}
+  ${_SCRIPT_INVOKED_BASENAME} --name Alice
+  ${_SCRIPT_INVOKED_BASENAME} --no-color
+  ${_SCRIPT_INVOKED_BASENAME} --help
 
 EOF
 }
 
 print_version() {
-	printf '%s v.%s' "${_SCRIPT_INVOKED_NAME%%.*}" "${_SCRIPT_VERSION}"
+	printf '%s v.%s' "${_SCRIPT_INVOKED_BASENAME%%.*}" "${_SCRIPT_VERSION}"
 
 	if [[ "${_SCRIPT_FILE_ABSOLUTE_PATH}" == "${_SCRIPT_INSTALLATION_DIR}"/* ]]; then
 		printf " (installed version"
@@ -119,7 +119,7 @@ _script-parse-args() {
 	shopt -s inherit_errexit
 
 	# Save and override LC_ALL
-	local _lc_all_was_set=0
+	local _loader_lc_all_was_set=0
 	[[ -v LC_ALL ]] && _loader_lc_all_was_set=1
 	local _saved_lc="${LC_ALL:-}"
 	LC_ALL="C.UTF-8"
@@ -133,7 +133,7 @@ _script-parse-args() {
 	_require_commands "getopt"
 
 	local parsed
-	parsed=$(getopt --options "$_script_short_parameters" --longoptions "$_script_long_parameters" --name "${_SCRIPT_INVOKED_NAME}" -- "$@") ||
+	parsed=$(getopt --options "$_script_short_parameters" --longoptions "$_script_long_parameters" --name "${_SCRIPT_INVOKED_BASENAME}" -- "$@") ||
 		exit 1
 
 	eval set -- "$parsed" # `set --` replaces script's received arguments with parsed ones

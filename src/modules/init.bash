@@ -99,13 +99,14 @@ _set_execution_flags() {
 	# (by default only the main script body)
 	set -o errtrace # or `-E`
 
-	# Force command substitutions to inherit the -e setting from the parent shell.
-	shopt -s inherit_errexit
-
 	# "Noclobber"
 	# Do not overwrite existing files when using the standard `>` redirection operator.
 	# To explicitly override, use `>|`
 	set -o noclobber
+
+	# Force command substitutions to inherit the -e setting from the parent shell.
+	shopt -s inherit_errexit
+
 }
 
 _check-kernel() {

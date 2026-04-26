@@ -100,23 +100,16 @@ _script-parse-args() (
 
 	# ----------------------------------------
 	# Boiler plate for every `_script-parse-args` function definition
-
-	set -Eeu -o pipefail -o noclobber
-
-	# Enable inherit_errexit so command substitutions in sourced modules
-	# inherit the errexit (set -e) setting.
-	shopt -s inherit_errexit
-
-	# Override LC_ALL
-	LC_ALL="C.UTF-8"
-
+	_set_execution_flags
+	_set_locale
 	_require_commands "getopt"
 
 	local parsed
 	parsed=$(getopt --options "$_script_short_parameters" --longoptions "$_script_long_parameters" --name "${_SCRIPT_INVOKED_BASENAME}" -- "$@") ||
 		exit 1
 
-	eval set -- "$parsed" # `set --` replaces script's received arguments with parsed ones
+	# `set --` replaces script's received arguments with parsed ones
+	eval set -- "$parsed"
 
 	while true; do
 		case "$1" in

@@ -97,7 +97,7 @@ _script-parse-args() (
 			exit 0
 			;;
 		--no-color)
-			_inig_disable_colors
+			_init_disable_colors
 			shift
 			;;
 		-n | --name)

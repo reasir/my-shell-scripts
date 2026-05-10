@@ -3,14 +3,12 @@
 # Script description.
 # In the beginning of the file for ease of access.
 # Will be used with options `-h, --help`
-#
 _SCRIPT_DESCRIPTION="
 A simple \"Hello World\".
 Also, example for other scripts.
 "
 
 # Script version.
-#
 _SCRIPT_VERSION="2.0.1"
 
 # Define directory of a script file.

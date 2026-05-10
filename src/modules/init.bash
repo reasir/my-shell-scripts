@@ -121,10 +121,6 @@ _init_sanitize_description() {
     printf -v "${target_var}" '%s' "${description}"
 }
 
-
-# -------------------------------------
-# Colors
-
 # Disable all colors at runtime.
 # Also set `NO_COLOR` for all subsequent sourcings
 _init_disable_colors() {
@@ -181,78 +177,6 @@ _init_disable_colors() {
 	_C_B_CYAN=''
 	_C_B_WHITE=''
 }
-
-# Define colors
-# Respect NO_COLOR convention (https://no-color.org)
-if [[ -n "${NO_COLOR:-}" || "${TERM:-dumb}" == "dumb" || (! -t 1 || ! -t 2) ]]; then
-	_init_disable_colors
-else
-	# Reset
-	_C_RESET=$'\033[0m' # Reset all
-	_C_RESET_FG=$'\033[39m'
-	_C_RESET_BG=$'\033[49m'
-
-	# Regular Styles
-	_C_BOLD=$'\033[1m'
-	_C_DIM=$'\033[2m'
-	_C_ITALIC=$'\033[3m'
-	_C_UNDERLINE=$'\033[4m'
-	_C_BLINK=$'\033[5m'
-	_C_REVERSE=$'\033[7m'
-	_C_STRIKETHROUGH=$'\033[9m'
-
-	# Standard Foreground
-	_C_BLACK=$'\033[30m'
-	_C_RED=$'\033[31m'
-	_C_GREEN=$'\033[32m'
-	_C_YELLOW=$'\033[33m'
-	_C_BLUE=$'\033[34m'
-	_C_MAGENTA=$'\033[35m'
-	_C_CYAN=$'\033[36m'
-	_C_WHITE=$'\033[37m'
-	_C_DEFAULT=$'\033[39m'
-
-	# Standard Background
-	_C_BG_BLACK=$'\033[40m'
-	_C_BG_RED=$'\033[41m'
-	_C_BG_GREEN=$'\033[42m'
-	_C_BG_YELLOW=$'\033[43m'
-	_C_BG_BLUE=$'\033[44m'
-	_C_BG_MAGENTA=$'\033[45m'
-	_C_BG_CYAN=$'\033[46m'
-	_C_BG_WHITE=$'\033[47m'
-	_C_BG_DEFAULT=$'\033[49m'
-
-	# High Intensity Foreground
-	_C_BRBLACK=$'\033[90m'
-	_C_BRRED=$'\033[91m'
-	_C_BRGREEN=$'\033[92m'
-	_C_BRYELLOW=$'\033[93m'
-	_C_BRBLUE=$'\033[94m'
-	_C_BRMAGENTA=$'\033[95m'
-	_C_BRCYAN=$'\033[96m'
-	_C_BRWHITE=$'\033[97m'
-
-	# High Intensity Background
-	_C_BG_BRBLACK=$'\033[100m'
-	_C_BG_BRRED=$'\033[101m'
-	_C_BG_BRGREEN=$'\033[102m'
-	_C_BG_BRYELLOW=$'\033[103m'
-	_C_BG_BRBLUE=$'\033[104m'
-	_C_BG_BRMAGENTA=$'\033[105m'
-	_C_BG_BRCYAN=$'\033[106m'
-	_C_BG_BRWHITE=$'\033[107m'
-
-	# Bold Foreground
-	_C_B_BLACK=$'\033[1;30m'
-	_C_B_RED=$'\033[1;31m'
-	_C_B_GREEN=$'\033[1;32m'
-	_C_B_YELLOW=$'\033[1;33m'
-	_C_B_BLUE=$'\033[1;34m'
-	_C_B_MAGENTA=$'\033[1;35m'
-	_C_B_CYAN=$'\033[1;36m'
-	_C_B_WHITE=$'\033[1;37m'
-fi
 
 # -------------------------------------
 # Echo functions
@@ -426,6 +350,79 @@ readonly -f _init_terminate_if_calling_script_is_unprivileged
 readonly -f _init_require_commands
 readonly -f _init_print_version
 readonly -f _ask-yes-no
+
+# -------------------------------------
+# Define colors
+# Respect NO_COLOR convention (https://no-color.org)
+if [[ -n "${NO_COLOR:-}" || "${TERM:-dumb}" == "dumb" || (! -t 1 || ! -t 2) ]]; then
+	_init_disable_colors
+else
+	# Reset
+	_C_RESET=$'\033[0m' # Reset all
+	_C_RESET_FG=$'\033[39m'
+	_C_RESET_BG=$'\033[49m'
+
+	# Regular Styles
+	_C_BOLD=$'\033[1m'
+	_C_DIM=$'\033[2m'
+	_C_ITALIC=$'\033[3m'
+	_C_UNDERLINE=$'\033[4m'
+	_C_BLINK=$'\033[5m'
+	_C_REVERSE=$'\033[7m'
+	_C_STRIKETHROUGH=$'\033[9m'
+
+	# Standard Foreground
+	_C_BLACK=$'\033[30m'
+	_C_RED=$'\033[31m'
+	_C_GREEN=$'\033[32m'
+	_C_YELLOW=$'\033[33m'
+	_C_BLUE=$'\033[34m'
+	_C_MAGENTA=$'\033[35m'
+	_C_CYAN=$'\033[36m'
+	_C_WHITE=$'\033[37m'
+	_C_DEFAULT=$'\033[39m'
+
+	# Standard Background
+	_C_BG_BLACK=$'\033[40m'
+	_C_BG_RED=$'\033[41m'
+	_C_BG_GREEN=$'\033[42m'
+	_C_BG_YELLOW=$'\033[43m'
+	_C_BG_BLUE=$'\033[44m'
+	_C_BG_MAGENTA=$'\033[45m'
+	_C_BG_CYAN=$'\033[46m'
+	_C_BG_WHITE=$'\033[47m'
+	_C_BG_DEFAULT=$'\033[49m'
+
+	# High Intensity Foreground
+	_C_BRBLACK=$'\033[90m'
+	_C_BRRED=$'\033[91m'
+	_C_BRGREEN=$'\033[92m'
+	_C_BRYELLOW=$'\033[93m'
+	_C_BRBLUE=$'\033[94m'
+	_C_BRMAGENTA=$'\033[95m'
+	_C_BRCYAN=$'\033[96m'
+	_C_BRWHITE=$'\033[97m'
+
+	# High Intensity Background
+	_C_BG_BRBLACK=$'\033[100m'
+	_C_BG_BRRED=$'\033[101m'
+	_C_BG_BRGREEN=$'\033[102m'
+	_C_BG_BRYELLOW=$'\033[103m'
+	_C_BG_BRBLUE=$'\033[104m'
+	_C_BG_BRMAGENTA=$'\033[105m'
+	_C_BG_BRCYAN=$'\033[106m'
+	_C_BG_BRWHITE=$'\033[107m'
+
+	# Bold Foreground
+	_C_B_BLACK=$'\033[1;30m'
+	_C_B_RED=$'\033[1;31m'
+	_C_B_GREEN=$'\033[1;32m'
+	_C_B_YELLOW=$'\033[1;33m'
+	_C_B_BLUE=$'\033[1;34m'
+	_C_B_MAGENTA=$'\033[1;35m'
+	_C_B_CYAN=$'\033[1;36m'
+	_C_B_WHITE=$'\033[1;37m'
+fi
 
 # -------------------------------------
 # Commands required by this init module

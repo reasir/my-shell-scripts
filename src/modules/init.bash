@@ -2,8 +2,8 @@
 
 #
 # Functions, flags, etc. for setting-up.
-# Must be sourced in every script and library
-# Also, sets example for all libraries
+# Must be sourced in every script and library.
+# Also, sets example for all other libraries.
 #
 
 # -------------------------------------

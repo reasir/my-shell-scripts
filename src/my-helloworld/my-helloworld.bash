@@ -118,9 +118,10 @@ _script-parse-args() (
 )
 
 main() {
-	# TODO # echo "$_my_hello_world_bash_LIBS_LOADED"
 	# shellcheck disable=SC2031
-	_echo-info "Hello, ${_script_parameter_name}!"
+	local -r username="${_script_parameter_name}"
+
+	_echo-info "Hello, ${username}!"
 }
 
 _script-parse-args "$@"

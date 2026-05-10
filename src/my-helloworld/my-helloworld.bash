@@ -29,14 +29,21 @@ source "${_SCRIPT_FILE_DIR}/../modules/loader.bash" || {
 
 
 _script_init() {
-	_loader-import-modules "${_SCRIPT_FILE_DIR}/../modules/init.bash" \
-                           "${_SCRIPT_FILE_DIR}/../modules/what.bash" \
-                           || return 1
-    _require_commands "getopt" || return 1
-    _sanitize_description "_SCRIPT_DESCRIPTION" || return 1
-    _terminate_if_calling_script_is_sourced || return 1
-    _terminate_if_calling_script_is_privileged || return 1
+	_loader-import-modules \
+		"${_SCRIPT_FILE_DIR}/../modules/init.bash" \
+        "${_SCRIPT_FILE_DIR}/../modules/what.bash" \
+        || return 1
+    _require_commands \
+		"getopt" \
+		|| return 1
+    _sanitize_description "_SCRIPT_DESCRIPTION" \
+		|| return 1
+    _terminate_if_calling_script_is_sourced \
+		|| return 1
+    _terminate_if_calling_script_is_privileged \
+		|| return 1
 }
+# shellcheck disable=SC2317
 _script_init || { return 1 2>/dev/null || exit 1; }
 
 readonly _SCRIPT_DESCRIPTION

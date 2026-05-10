@@ -3,7 +3,7 @@
 #
 # Functions, flags, etc. for setting-up.
 # Must be sourced in every script and library
-# Also, example for all libraries
+# Also, sets example for all libraries
 #
 
 # -------------------------------------

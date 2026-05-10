@@ -11,9 +11,9 @@ Also, example for other scripts.
 # Define directory of a script file.
 # Ensures the script finds libraries relative to itself, not the user's current folder.
 #
-# Use `realpath ` because it returns an absolute canonical path,
-# (resolving symlinks), the surrounding `cd`` and `pwd` subshell is redundant in the
-# construction `_SCRIPT_FILE_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )`
+# Use `realpath ` because it returns an absolute canonical path, (resolving symlinks).
+# Note: The surrounding `cd` and `pwd` subshell is redundant in the construction:
+# `_SCRIPT_FILE_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )`
 _SCRIPT_FILE_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
 readonly _SCRIPT_FILE_DIR
 

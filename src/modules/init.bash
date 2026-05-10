@@ -109,6 +109,50 @@ _set_execution_flags() {
 
 }
 
+# Trim leading and trailing blank lines from a description variable in place.
+# Usage: _sanitize_description VARIABLE_NAME
+# Requires exactly one existing shell variable name.
+_sanitize_description() {
+    local target_var
+    local description
+    local extglob_was_enabled='false'
+
+    if [[ $# -ne 1 ]]; then
+        _echo-critical "_sanitize_description expects exactly one argument."
+        return 1
+    fi
+
+    target_var="$1"
+
+    if ! [[ "${target_var}" =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ ]]; then
+        _echo-critical "_sanitize_description expects a valid variable name."
+        return 1
+    fi
+
+    if [[ -z "${!target_var+x}" ]]; then
+        _echo-critical "_sanitize_description requires an existing variable: ${target_var}"
+        return 1
+    fi
+
+    description="${!target_var}"
+    description="${description//$'\r'/$'\n'}"
+
+    if shopt -q extglob; then
+        extglob_was_enabled='true'
+    else
+        shopt -s extglob
+    fi
+
+    description="${description##+($'\n')}"
+    description="${description%%+($'\n')}"
+
+    if [[ "${extglob_was_enabled}" != 'true' ]]; then
+        shopt -u extglob
+    fi
+
+    printf -v "${target_var}" '%s' "${description}"
+}
+
 
 # -------------------------------------
 # Colors
@@ -270,7 +314,6 @@ _echo-error() {
 # if `errexit` is not enabled.
 _echo-critical() {
 	printf '%s%sCritical Error:%s %s\n' "${_C_BOLD}" "${_C_RED}" "${_C_RESET}" "$*" >&2
-	return 1
 }
 
 # -------------------------------------
@@ -285,10 +328,11 @@ _check-kernel() {
 
 # Terminate if the top-level script is being sourced rather than executed.
 _terminate_if_calling_script_is_sourced() {
-	local _top_caller="${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}"
+    local top_caller="${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}"
 
-    if ! [[ "${_top_caller}" -ef "$0" ]]; then
-        _echo-error "\`${_top_caller##*/}\` must be executed, not sourced."
+    if ! [[ "${top_caller}" -ef "$0" ]]; then
+        _echo-critical "\`${top_caller##*/}\` must be executed, not sourced."
+        return 1
     fi
 }
 
@@ -296,13 +340,14 @@ _terminate_if_calling_script_is_sourced() {
 _terminate_if_calling_script_is_privileged() {
     if ((EUID == 0)); then
         _echo-critical "This script must not be run as root or with sudo."
+        return 1
     fi
 }
-
 # Terminate if user is not `root` nor run with `sudo`.
 _terminate_if_calling_script_is_unprivileged() {
     if ((EUID != 0)); then
         _echo-critical "This script must be run as root or with sudo."
+		 return 1
     fi
 }
 
@@ -311,6 +356,7 @@ _terminate_if_calling_script_is_unprivileged() {
 _require_commands() {
 	if [[ $# -eq 0 ]]; then
 		_echo-error "\'_require_commands\': no arguments provided."
+		return 1
 	fi
 
 	local -a missing=()
@@ -345,6 +391,7 @@ _require_commands() {
 
 	if [[ ${#missing[@]} -gt 0 ]]; then
 		_echo-critical "Missing ${#missing[@]} required command(s): ${missing[*]}"
+		return 1
 	fi
 }
 
@@ -380,6 +427,7 @@ readonly -f _set_locale
 readonly -f _set_ifs
 readonly -f _set_umask
 readonly -f _set_execution_flags
+readonly -f _sanitize_description
 readonly -f _check-kernel
 readonly -f _disable_colors
 readonly -f _echo-info

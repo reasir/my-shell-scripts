@@ -12,7 +12,6 @@ Also, example for other scripts.
 # Script version.
 #
 _SCRIPT_VERSION="2.0.1"
-readonly _SCRIPT_VERSION="${_SCRIPT_VERSION}"
 
 # Define directory of a script file.
 # Ensures the script finds libraries relative to itself, not the user's current folder.
@@ -23,36 +22,27 @@ readonly _SCRIPT_VERSION="${_SCRIPT_VERSION}"
 _SCRIPT_FILE_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
 readonly _SCRIPT_FILE_DIR
 
-# Source loader
+# Source modules loader and import required modules
 source "${_SCRIPT_FILE_DIR}/../modules/loader.bash" || {
 	printf "CRITICAL ERROR: Failed to source loader module: %s/../lib/loader.bash\n" "${_SCRIPT_FILE_DIR}" >&2
 	exit 1
 }
 
-_loader-import-modules "${_SCRIPT_FILE_DIR}/../modules/init.bash"
-
-_require_commands "getopt"
 
 
+_script_init() {
+	_loader-import-modules "${_SCRIPT_FILE_DIR}/../modules/init.bash" \
+                           "${_SCRIPT_FILE_DIR}/../modules/what.bash" \
+                           || return 1
+    _require_commands "getopt" || return 1
+    _sanitize_description "_SCRIPT_DESCRIPTION" || return 1
+    _terminate_if_calling_script_is_sourced || return 1
+    _terminate_if_calling_script_is_privileged || return 1
+}
+_script_init || { return 1 2>/dev/null || exit 1; }
 
-
-
-# Trim new lines on the sides of the descriptions
-shopt -s extglob                                       # Set "Extended Globbing" for pattern `+($'\n')` to work
-_SCRIPT_DESCRIPTION="${_SCRIPT_DESCRIPTION##+($'\n')}" # Trim beginning of the string
-_SCRIPT_DESCRIPTION="${_SCRIPT_DESCRIPTION%%+($'\n')}" # Trim the end of the string
-shopt -u extglob                                       # Unset "Extended Globbing"
-readonly _SCRIPT_DESCRIPTION="${_SCRIPT_DESCRIPTION}"
-
-# Terminate if this script sourced.
-# If `_terminate_if_sourced` returns 1 - terminate the execution of the script
-# '2>/dev/null' - suppress errors if 'return' is attempted in a context where it is invalid.
-# 'exit 1' serves as a final fallback to ensure termination.
-
-# shellcheck disable=SC2317
-_terminate_if_calling_script_is_sourced || { return 1 2>/dev/null || exit 1; }
-# shellcheck disable=SC2317
-_terminate_if_calling_script_is_privileged || { return 1 2>/dev/null || exit 1; }
+readonly _SCRIPT_DESCRIPTION
+readonly _SCRIPT_VERSION
 
 print_usage() {
 	cat <<EOF

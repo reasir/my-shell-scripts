@@ -31,7 +31,6 @@ source "${_SCRIPT_FILE_DIR}/../modules/loader.bash" || {
 _script_init() {
 	_loader-import-modules \
 		"${_SCRIPT_FILE_DIR}/../modules/init.bash" \
-        "${_SCRIPT_FILE_DIR}/../modules/what.bash" \
         || return 1
     _require_commands \
 		"getopt" \

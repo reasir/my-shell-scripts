@@ -6,38 +6,6 @@
 # Also, example for all libraries
 #
 
-# _SCRIPT_LIB_FILE_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
-
-# source "${_SCRIPT_LIB_FILE_DIR}/init-lib.bash"
-# _SCRIPT_INIT_LIB_STATUS=$?
-
-# -------------------------------------
-# Variables for script meta logic
-
-# Set running script paths.
-#
-# Note: `"${VAR##*/}"` is the same as `basename -- "${VAR}"`
-#
-# INVOKED_PATH - raw value of `$0` (symlink, script)
-# INVOKED_ABSOLUTE_PATH - absolute path of the invoked script (symlinks NOT resolved, but path is absolute)
-# FILE_PATH - canonical file path after resolving symlinks
-
-_SCRIPT_INVOKED_PATH="$0"
-declare -gr _SCRIPT_INVOKED_PATH
-
-# -s: make path absolute without resolving symlinks (intentional)
-_SCRIPT_INVOKED_ABSOLUTE_PATH="$(realpath -s -- "$0")"
-declare -gr _SCRIPT_INVOKED_ABSOLUTE_PATH
-
-_SCRIPT_INVOKED_BASENAME="${_SCRIPT_INVOKED_PATH##*/}"
-declare -gr _SCRIPT_INVOKED_BASENAME
-
-_SCRIPT_FILE_ABSOLUTE_PATH="$(realpath -- "${_SCRIPT_INVOKED_PATH}")"
-declare -gr _SCRIPT_FILE_ABSOLUTE_PATH
-
-_SCRIPT_FILE_BASENAME="${_SCRIPT_FILE_ABSOLUTE_PATH##*/}"
-declare -gr _SCRIPT_FILE_BASENAME
-
 # -------------------------------------
 # Hardening and initialisation
 
@@ -441,6 +409,32 @@ readonly -f _terminate_if_calling_script_is_unprivileged
 readonly -f _require_commands
 readonly -f _ask-yes-no
 
+# -------------------------------------
+# Commands required by this init lib
 _require_commands \
 	"realpath" \
 	"uname"
+
+
+# -------------------------------------
+# Variables for script meta logic
+
+# Raw value of `$0` (symlink, script)
+_SCRIPT_INVOKED_PATH="$0"
+declare -gr _SCRIPT_INVOKED_PATH
+
+# Absolute path of the invoked script (symlinks are NOT resolved)
+# -s: make path absolute without resolving symlinks (intentional)
+_SCRIPT_INVOKED_ABSOLUTE_PATH="$(realpath -s -- "$0")"
+declare -gr _SCRIPT_INVOKED_ABSOLUTE_PATH
+
+# Note: `"${VAR##*/}"` is the same as `basename -- "${VAR}"`
+_SCRIPT_INVOKED_BASENAME="${_SCRIPT_INVOKED_PATH##*/}"
+declare -gr _SCRIPT_INVOKED_BASENAME
+
+# Canonical file path after resolving symlinks
+_SCRIPT_FILE_ABSOLUTE_PATH="$(realpath -- "${_SCRIPT_INVOKED_PATH}")"
+declare -gr _SCRIPT_FILE_ABSOLUTE_PATH
+
+_SCRIPT_FILE_BASENAME="${_SCRIPT_FILE_ABSOLUTE_PATH##*/}"
+declare -gr _SCRIPT_FILE_BASENAME

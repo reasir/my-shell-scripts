@@ -5,7 +5,7 @@ set -euo pipefail
 readonly SCRIPT_NAME="my-shell-scripts"
 readonly SHELL_EXTENSIONS=("sh" "bash" "zsh" "fish" "ksh" "csh" "tcsh" "dash")
 readonly BIN_DIR="${HOME}/.local/bin"
-readonly INSTALLATION_DIR="${HOME}/.local/bash/my-shell-scripts"
+readonly INSTALLATION_DIR="${HOME}/.local/bin/my-shell-scripts"
 
 # Directory where I keep my projects to update from there
 readonly PROJECT_DIR="${HOME}/Projects/my-shell-scripts"

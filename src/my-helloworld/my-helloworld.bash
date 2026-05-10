@@ -8,9 +8,6 @@ A simple \"Hello World\".
 Also, example for other scripts.
 "
 
-# Script version.
-_SCRIPT_VERSION="2.0.1"
-
 # Define directory of a script file.
 # Ensures the script finds libraries relative to itself, not the user's current folder.
 #
@@ -26,27 +23,24 @@ source "${_SCRIPT_FILE_DIR}/../modules/loader.bash" || {
 	exit 1
 }
 
-
-
 _script_init() {
 	_loader-import-modules \
 		"${_SCRIPT_FILE_DIR}/../modules/init.bash" \
         || return 1
-    _require_commands \
+    _init_require_commands \
 		"getopt" \
 		|| return 1
-    _sanitize_description "_SCRIPT_DESCRIPTION" \
+    _init_sanitize_description "_SCRIPT_DESCRIPTION" \
 		|| return 1
-    _terminate_if_calling_script_is_sourced \
+    _init_terminate_if_calling_script_is_sourced \
 		|| return 1
-    _terminate_if_calling_script_is_privileged \
+    _init_terminate_if_calling_script_is_privileged \
 		|| return 1
 }
 # shellcheck disable=SC2317
 _script_init || { return 1 2>/dev/null || exit 1; }
 
 readonly _SCRIPT_DESCRIPTION
-readonly _SCRIPT_VERSION
 
 print_usage() {
 	cat <<EOF
@@ -70,22 +64,6 @@ Examples:
 EOF
 }
 
-print_version() {
-	printf '%s v.%s' "${_SCRIPT_INVOKED_BASENAME%%.*}" "${_SCRIPT_VERSION}"
-
-	if [[ "${_SCRIPT_FILE_ABSOLUTE_PATH}" == "${_SCRIPT_INSTALLATION_DIR}"/* ]]; then
-		printf " (installed version"
-	else
-		printf " (non-installed version"
-	fi
-
-	if [[ "${_SCRIPT_INVOKED_ABSOLUTE_PATH}" == "${_SCRIPT_BIN_DIR}"/* ]]; then
-		printf ", in \$PATH)\n"
-	else
-		printf ")\n"
-	fi
-}
-
 _script-parse-args() (
 
 	# define parameters for `GNU Getopt` to parse.
@@ -98,9 +76,8 @@ _script-parse-args() (
 
 	# ----------------------------------------
 	# Boiler plate for every `_script-parse-args` function definition
-	_set_execution_flags
-	_set_locale
-	_require_commands "getopt"
+	_init_set_execution_flags
+	_init_set_locale
 
 	local parsed
 	parsed=$(getopt --options "$_script_short_parameters" --longoptions "$_script_long_parameters" --name "${_SCRIPT_INVOKED_BASENAME}" -- "$@") ||
@@ -116,11 +93,11 @@ _script-parse-args() (
 			exit 0
 			;;
 		-v | --version)
-			print_version
+			_init_print_version
 			exit 0
 			;;
 		--no-color)
-			_disable_colors
+			_inig_disable_colors
 			shift
 			;;
 		-n | --name)

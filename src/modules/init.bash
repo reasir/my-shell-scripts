@@ -11,7 +11,7 @@
 
 # Locale and IFS hardening
 # Prefer a UTF-8 safe locale when available; otherwise fall back to plain C.
-_set_locale() {
+_init_set_locale() {
 	local _has_c_utf8='false'
 	local _locale_name
 	if command -v locale >/dev/null 2>&1; then
@@ -38,17 +38,17 @@ _set_locale() {
 }
 
 # IFS hardening
-_set_ifs() {
+_init_set_ifs() {
 	IFS=$' \t\n'
 }
 
 # Umask hardening — owner read/write/execute only by default
-_set_umask() {
+_init_set_umask() {
 	umask 077
 }
 
 # Execution flags
-_set_execution_flags() {
+_init_set_execution_flags() {
 	# "Exit on Error"
 	# Quit the script immediately if any command fails.
 	set -o errexit # or `-e`
@@ -78,27 +78,27 @@ _set_execution_flags() {
 }
 
 # Trim leading and trailing blank lines from a description variable in place.
-# Usage: _sanitize_description VARIABLE_NAME
+# Usage: _init_sanitize_description VARIABLE_NAME
 # Requires exactly one existing shell variable name.
-_sanitize_description() {
+_init_sanitize_description() {
     local target_var
     local description
     local extglob_was_enabled='false'
 
     if [[ $# -ne 1 ]]; then
-        _echo-critical "_sanitize_description expects exactly one argument."
+        _echo-critical "_init_sanitize_description expects exactly one argument."
         return 1
     fi
 
     target_var="$1"
 
     if ! [[ "${target_var}" =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ ]]; then
-        _echo-critical "_sanitize_description expects a valid variable name."
+        _echo-critical "_init_sanitize_description expects a valid variable name."
         return 1
     fi
 
     if [[ -z "${!target_var+x}" ]]; then
-        _echo-critical "_sanitize_description requires an existing variable: ${target_var}"
+        _echo-critical "_init_sanitize_description requires an existing variable: ${target_var}"
         return 1
     fi
 
@@ -127,7 +127,7 @@ _sanitize_description() {
 
 # Disable all colors at runtime.
 # Also set `NO_COLOR` for all subsequent sourcings
-_disable_colors() {
+_init_disable_colors() {
 	export NO_COLOR=1
 
 	_C_RESET=''
@@ -185,7 +185,7 @@ _disable_colors() {
 # Define colors
 # Respect NO_COLOR convention (https://no-color.org)
 if [[ -n "${NO_COLOR:-}" || "${TERM:-dumb}" == "dumb" || (! -t 1 || ! -t 2) ]]; then
-	_disable_colors
+	_init_disable_colors
 else
 	# Reset
 	_C_RESET=$'\033[0m' # Reset all
@@ -287,7 +287,7 @@ _echo-critical() {
 # -------------------------------------
 # Control functions
 
-_check-kernel() {
+_init_check-kernel() {
 	if [[ "$(uname -s)" != "Linux" ]]; then
 		_echo-critical 'Linux kernel is required.\n'
 		return 1
@@ -295,7 +295,7 @@ _check-kernel() {
 }
 
 # Terminate if the top-level script is being sourced rather than executed.
-_terminate_if_calling_script_is_sourced() {
+_init_terminate_if_calling_script_is_sourced() {
     local top_caller="${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}"
 
     if ! [[ "${top_caller}" -ef "$0" ]]; then
@@ -305,14 +305,14 @@ _terminate_if_calling_script_is_sourced() {
 }
 
 # Terminate if user is `root` or run with `sudo`.
-_terminate_if_calling_script_is_privileged() {
+_init_terminate_if_calling_script_is_privileged() {
     if ((EUID == 0)); then
         _echo-critical "This script must not be run as root or with sudo."
         return 1
     fi
 }
 # Terminate if user is not `root` nor run with `sudo`.
-_terminate_if_calling_script_is_unprivileged() {
+_init_terminate_if_calling_script_is_unprivileged() {
     if ((EUID != 0)); then
         _echo-critical "This script must be run as root or with sudo."
 		 return 1
@@ -320,10 +320,10 @@ _terminate_if_calling_script_is_unprivileged() {
 }
 
 # Verify that all required executables are available in PATH.
-# Usage: _require_commands cmd1 cmd2 cmd3 ...
-_require_commands() {
+# Usage: _init_require_commands cmd1 cmd2 cmd3 ...
+_init_require_commands() {
 	if [[ $# -eq 0 ]]; then
-		_echo-error "\'_require_commands\': no arguments provided."
+		_echo-error "\'_init_require_commands\': no arguments provided."
 		return 1
 	fi
 
@@ -363,6 +363,23 @@ _require_commands() {
 	fi
 }
 
+# Prints version of the script, stored in the $_SCRIPT_VERSION
+_init_print_version() {
+	printf '%s v.%s' "${_SCRIPT_INVOKED_BASENAME%%.*}" "${_SCRIPT_VERSION}"
+
+	if [[ "${_SCRIPT_FILE_ABSOLUTE_PATH}" == "${_SUITE_INSTALLATION_DIR}"/* ]]; then
+		printf " (installed version"
+	else
+		printf " (non-installed version"
+	fi
+
+	if [[ "${_SCRIPT_INVOKED_ABSOLUTE_PATH}" == "${_SUITE_BIN_DIR}"/* ]]; then
+		printf ", in \$PATH)\n"
+	else
+		printf ")\n"
+	fi
+}
+
 # Ask a yes/no question. Default answer is No.
 # Usage: _ask-yes-no ["Custom question?"]
 # Returns: 0 if yes, 1 if no
@@ -391,33 +408,46 @@ _ask-yes-no() {
 	done
 }
 
-readonly -f _set_locale
-readonly -f _set_ifs
-readonly -f _set_umask
-readonly -f _set_execution_flags
-readonly -f _sanitize_description
-readonly -f _check-kernel
-readonly -f _disable_colors
+readonly -f _init_set_locale
+readonly -f _init_set_ifs
+readonly -f _init_set_umask
+readonly -f _init_set_execution_flags
+readonly -f _init_sanitize_description
+readonly -f _init_check-kernel
+readonly -f _init_disable_colors
 readonly -f _echo-info
 readonly -f _echo-success
 readonly -f _echo-warning
 readonly -f _echo-error
 readonly -f _echo-critical
-readonly -f _terminate_if_calling_script_is_sourced
-readonly -f _terminate_if_calling_script_is_privileged
-readonly -f _terminate_if_calling_script_is_unprivileged
-readonly -f _require_commands
+readonly -f _init_terminate_if_calling_script_is_sourced
+readonly -f _init_terminate_if_calling_script_is_privileged
+readonly -f _init_terminate_if_calling_script_is_unprivileged
+readonly -f _init_require_commands
+readonly -f _init_print_version
 readonly -f _ask-yes-no
 
 # -------------------------------------
-# Commands required by this init lib
-_require_commands \
+# Commands required by this init module
+_init_require_commands \
 	"realpath" \
 	"uname"
 
 
 # -------------------------------------
 # Variables for script meta logic
+
+# Installation directory of the `my-shell-scripts` suite
+_SUITE_INSTALLATION_DIR="${HOME}/.local/bin/my-shell-scripts"
+declare -gr _SUITE_INSTALLATION_DIR
+
+# Local development directory of `my-shell-scripts` suite
+_SUITE_PROJECT_DIR="${HOME}/Projects/my-shell-scripts"
+declare -gr _SUITE_PROJECT_DIR
+
+## Bin directory that in the $PATH with symlinks
+_SUITE_BIN_DIR="${HOME}/.local/bin"
+declare -gr _SUITE_BIN_DIR
 
 # Raw value of `$0` (symlink, script)
 _SCRIPT_INVOKED_PATH="$0"
@@ -437,4 +467,8 @@ _SCRIPT_FILE_ABSOLUTE_PATH="$(realpath -- "${_SCRIPT_INVOKED_PATH}")"
 declare -gr _SCRIPT_FILE_ABSOLUTE_PATH
 
 _SCRIPT_FILE_BASENAME="${_SCRIPT_FILE_ABSOLUTE_PATH##*/}"
+declare -gr _SCRIPT_FILE_BASENAME
+
+# Script version: scrip file modification date
+_SCRIPT_VERSION="$(date -r "${_SCRIPT_FILE_ABSOLUTE_PATH}" "+%Y-%m-%d %H:%M")"
 declare -gr _SCRIPT_FILE_BASENAME

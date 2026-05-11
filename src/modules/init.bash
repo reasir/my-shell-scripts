@@ -291,12 +291,12 @@ _init_require_commands() {
 
 # Prints version of the script, stored in the $_SCRIPT_VERSION
 _init_print_version() {
-	printf '%s v.%s' "${_SCRIPT_INVOKED_BASENAME%%.*}" "${_SCRIPT_VERSION}"
+	printf '%s: %s' "${_SCRIPT_INVOKED_BASENAME%%.*}" "${_SCRIPT_VERSION}"
 
 	if [[ "${_SCRIPT_FILE_ABSOLUTE_PATH}" == "${_SUITE_INSTALLATION_DIR}"/* ]]; then
-		printf " (installed version"
+		printf "\n(installed version"
 	else
-		printf " (non-installed version"
+		printf "\n(non-installed version"
 	fi
 
 	if [[ "${_SCRIPT_INVOKED_ABSOLUTE_PATH}" == "${_SUITE_BIN_DIR}"/* ]]; then
@@ -443,7 +443,7 @@ _SCRIPT_FILE_BASENAME="${_SCRIPT_FILE_ABSOLUTE_PATH##*/}"
 declare -gr _SCRIPT_FILE_BASENAME
 
 # Script version: scrip file modification date
-_SCRIPT_VERSION="$(date -r "${_SCRIPT_FILE_ABSOLUTE_PATH}" "+%Y-%m-%d %H:%M")"
+_SCRIPT_VERSION="$(date -r "${_SCRIPT_FILE_ABSOLUTE_PATH}" "+%Y-%m-%d_%H:%M")"
 declare -gr _SCRIPT_FILE_BASENAME
 
 #

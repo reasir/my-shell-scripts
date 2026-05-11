@@ -23,24 +23,24 @@ source "${_SCRIPT_FILE_DIR}/../modules/loader.bash" || {
 	exit 1
 }
 
-_script_init() {
+_script-init() {
 	_loader-import-modules \
 		"${_SCRIPT_FILE_DIR}/../modules/init.bash" \
 		"${_SCRIPT_FILE_DIR}/../modules/flow.bash" \
 		"${_SCRIPT_FILE_DIR}/main.bash" \
         || return 1
-    _init_require_commands \
+    _init-require-commands \
 		"getopt" \
 		|| return 1
-    _init_sanitize_description "_SCRIPT_DESCRIPTION" \
+    _init-sanitize-description "_SCRIPT_DESCRIPTION" \
 		|| return 1
-    _init_terminate_if_calling_script_is_sourced \
+    _init-terminate-if-calling-script-is-sourced \
 		|| return 1
-    _init_terminate_if_calling_script_is_privileged \
+    _init-terminate-if-calling-script-is-privileged \
 		|| return 1
 }
 # shellcheck disable=SC2317
-_script_init || { return 1 2>/dev/null || exit 1; }
+_script-init || { return 1 2>/dev/null || exit 1; }
 
 readonly _SCRIPT_DESCRIPTION
 
@@ -78,8 +78,8 @@ _script-parse-args() (
 
 	# ----------------------------------------
 	# Boiler plate for every `_script-parse-args` function definition
-	_init_set_execution_flags
-	_init_set_locale
+	_init-set-execution-flags
+	_init-set-locale
 
 	local parsed
 	parsed=$(getopt --options "$_script_short_parameters" --longoptions "$_script_long_parameters" --name "${_SCRIPT_INVOKED_BASENAME}" -- "$@") ||
@@ -95,15 +95,15 @@ _script-parse-args() (
 			exit 0
 			;;
 		-v | --version)
-			_init_print_version
+			_init-print-version
 			exit 0
 			;;
 		--no-color)
-			_init_disable_colors
+			_init-disable-colors
 			shift
 			;;
 		-y | --yes)
-			_init-assume-yes d
+			_init-assume-yes
 			shift
 			;;
 		-n | --name)

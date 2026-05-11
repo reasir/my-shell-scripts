@@ -21,7 +21,7 @@ fi
 
 # Locale and IFS hardening
 # Prefer a UTF-8 safe locale when available; otherwise fall back to plain C.
-_init_set_locale() {
+_init-set-locale() {
 	local _has_c_utf8='false'
 	local _locale_name
 	if command -v locale >/dev/null 2>&1; then
@@ -48,17 +48,17 @@ _init_set_locale() {
 }
 
 # IFS hardening
-_init_set_ifs() {
+_init-set-ifs() {
 	IFS=$' \t\n'
 }
 
 # Umask hardening — owner read/write/execute only by default
-_init_set_umask() {
+_init-set-umask() {
 	umask 077
 }
 
 # Execution flags
-_init_set_execution_flags() {
+_init-set-execution-flags() {
 	# "Exit on Error"
 	# Quit the script immediately if any command fails.
 	set -o errexit # or `-e`
@@ -88,27 +88,27 @@ _init_set_execution_flags() {
 }
 
 # Trim leading and trailing blank lines from a description variable in place.
-# Usage: _init_sanitize_description VARIABLE_NAME
+# Usage: `_init-sanitize-description VARIABLE_NAME`
 # Requires exactly one existing shell variable name.
-_init_sanitize_description() {
+_init-sanitize-description() {
     local target_var
     local description
     local extglob_was_enabled='false'
 
     if [[ $# -ne 1 ]]; then
-        _echo-critical "_init_sanitize_description expects exactly one argument."
+        _echo-critical "_init-sanitize-description expects exactly one argument."
         return 1
     fi
 
     target_var="$1"
 
     if ! [[ "${target_var}" =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ ]]; then
-        _echo-critical "_init_sanitize_description expects a valid variable name."
+        _echo-critical "_init-sanitize-description expects a valid variable name."
         return 1
     fi
 
     if [[ -z "${!target_var+x}" ]]; then
-        _echo-critical "_init_sanitize_description requires an existing variable: ${target_var}"
+        _echo-critical "_init-sanitize-description requires an existing variable: ${target_var}"
         return 1
     fi
 
@@ -133,7 +133,7 @@ _init_sanitize_description() {
 
 # Disable all colors at runtime.
 # Also set `NO_COLOR` for all subsequent sourcings
-_init_disable_colors() {
+_init-disable-colors() {
 	export NO_COLOR=1
 
 	_C_RESET=''
@@ -233,7 +233,7 @@ _echo-critical() {
 # -------------------------------------
 # Control functions
 
-_init_check-kernel() {
+_init-check-kernel() {
 	if [[ "$(uname -s)" != "Linux" ]]; then
 		_echo-critical 'Linux kernel is required.\n'
 		return 1
@@ -241,7 +241,7 @@ _init_check-kernel() {
 }
 
 # Terminate if the top-level script is being sourced rather than executed.
-_init_terminate_if_calling_script_is_sourced() {
+_init-terminate-if-calling-script-is-sourced() {
     local top_caller="${BASH_SOURCE[${#BASH_SOURCE[@]} - 1]}"
 
     if ! [[ "${top_caller}" -ef "$0" ]]; then
@@ -251,14 +251,14 @@ _init_terminate_if_calling_script_is_sourced() {
 }
 
 # Terminate if user is `root` or run with `sudo`.
-_init_terminate_if_calling_script_is_privileged() {
+_init-terminate-if-calling-script-is-privileged() {
     if ((EUID == 0)); then
         _echo-critical "This script must not be run as root or with sudo."
         return 1
     fi
 }
 # Terminate if user is not `root` nor run with `sudo`.
-_init_terminate_if_calling_script_is_unprivileged() {
+_init-terminate-if-calling-script-is-unprivileged() {
     if ((EUID != 0)); then
         _echo-critical "This script must be run as root or with sudo."
 		 return 1
@@ -266,10 +266,10 @@ _init_terminate_if_calling_script_is_unprivileged() {
 }
 
 # Verify that all required executables are available in PATH.
-# Usage: _init_require_commands cmd1 cmd2 cmd3 ...
-_init_require_commands() {
+# Usage: _init-require-commands cmd1 cmd2 cmd3 ...
+_init-require-commands() {
 	if [[ $# -eq 0 ]]; then
-		_echo-error "\'_init_require_commands\': no arguments provided."
+		_echo-error "\'_init-require-commands\': no arguments provided."
 		return 1
 	fi
 
@@ -310,7 +310,7 @@ _init_require_commands() {
 }
 
 # Prints version of the script, stored in the $_SCRIPT_VERSION
-_init_print_version() {
+_init-print-version() {
 	printf '%s: %s' "${_SCRIPT_INVOKED_BASENAME%%.*}" "${_SCRIPT_VERSION}"
 
 	if [[ "${_SCRIPT_FILE_ABSOLUTE_PATH}" == "${_SUITE_INSTALLATION_DIR}"/* ]]; then
@@ -328,35 +328,35 @@ _init_print_version() {
 
 
 
-readonly -f _init_set_locale
-readonly -f _init_set_ifs
-readonly -f _init_set_umask
-readonly -f _init_set_execution_flags
-readonly -f _init_sanitize_description
-readonly -f _init_check-kernel
-readonly -f _init_disable_colors
+readonly -f _init-set-locale
+readonly -f _init-set-ifs
+readonly -f _init-set-umask
+readonly -f _init-set-execution-flags
+readonly -f _init-sanitize-description
+readonly -f _init-check-kernel
+readonly -f _init-disable-colors
 readonly -f _init-assume-yes
 readonly -f _echo-info
 readonly -f _echo-success
 readonly -f _echo-warning
 readonly -f _echo-error
 readonly -f _echo-critical
-readonly -f _init_terminate_if_calling_script_is_sourced
-readonly -f _init_terminate_if_calling_script_is_privileged
-readonly -f _init_terminate_if_calling_script_is_unprivileged
-readonly -f _init_require_commands
-readonly -f _init_print_version
+readonly -f _init-terminate-if-calling-script-is-sourced
+readonly -f _init-terminate-if-calling-script-is-privileged
+readonly -f _init-terminate-if-calling-script-is-unprivileged
+readonly -f _init-require-commands
+readonly -f _init-print-version
 
 # -------------------------------------
 # Commands required by this init module
-_init_require_commands \
+_init-require-commands \
 	"uname"
 
 # -------------------------------------
 # Define colors
 # Respect NO_COLOR convention (https://no-color.org)
 if [[ -n "${NO_COLOR:-}" || "${TERM:-dumb}" == "dumb" || (! -t 1 || ! -t 2) ]]; then
-	_init_disable_colors
+	_init-disable-colors
 else
 	# Reset
 	_C_RESET=$'\033[0m' # Reset all

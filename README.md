@@ -87,6 +87,5 @@ it searches for source files at a hardcoded path on my computer.
 
 ## TODO
 
-* refactor function names (`_` -> `-`)
 * deal with `return` in the loader
 * fix `my-shell-scripts.bash`

@@ -6,7 +6,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 	exit 1
 fi
 
-print_styles_section() {
+print-styles-section() {
 	printf '\nStyles:\n'
 	printf '    Normal %sBold%s  %sDim%s  %sItalic%s  %sUnderline%s  %sBlink%s  %sReverse%s  %sStrike%s\n' \
 		"${_C_BOLD}" "${_C_RESET}" \
@@ -18,7 +18,7 @@ print_styles_section() {
 		"${_C_STRIKETHROUGH}" "${_C_RESET}"
 }
 
-print_foreground_samples() {
+print-foreground-samples() {
 	printf '\nForeground:\n'
 	printf '    %s■ Black%s      %s■ Red%s        %s■ Green%s      %s■ Yellow%s\n' \
 		"${_C_BLACK}" "${_C_RESET}" \
@@ -43,7 +43,7 @@ print_foreground_samples() {
 		"${_C_BRWHITE}" "${_C_RESET}"
 }
 
-print_color_matrix() {
+print-color-matrix() {
 	local -a backgrounds=(
 		"${_C_BG_BLACK}"
 		"${_C_BG_RED}"
@@ -112,7 +112,7 @@ print_color_matrix() {
 	done
 }
 
-print_256_palette() {
+print-256-palette() {
 	local -r columns=36
 	local color
 
@@ -147,8 +147,8 @@ print_256_palette() {
 
 
 _main() {
-	print_styles_section
-	print_foreground_samples
-	print_color_matrix
-	print_256_palette
+	print-styles-section
+	print-foreground-samples
+	print-color-matrix
+	print-256-palette
 }

@@ -1,6 +1,0 @@
-# Set installation directories
-_PROJECT_INSTALLATION_DIR="${HOME}/.local/bash/my-shell-scripts" # (TODO: temp)
-declare -gr _PROJECT_INSTALLATION_DIR
-
-_PROJECT_BIN_DIR="${HOME}/.local/bin"
-declare -gr _PROJECT_BIN_DIR

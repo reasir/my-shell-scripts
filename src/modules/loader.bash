@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
 
-# Don't run this script if executed directly.
-# This eliminates the need of killing the process with `exit 1` instead of `return 1`
-# in `_loader-import-modules` function, because it definitely will be called from other script.
-
+# Terminate this script if executed instead of sourcing
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-	printf 'LOADER ERROR: This module loader must be sourced from a file, not executed directly.\n' >&2
+	printf 'CRITICAL ERROR: This script must be sourced from a file, not executed directly.\n' >&2
 	exit 1
 fi
 

@@ -12,12 +12,9 @@
 # Terminate this script if executed instead of sourcing
 #
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-	printf "CRITICAL ERROR: \`%s\` must be sourced, not executed.\n" "${0##*/}" >&2
-fi ||
-{	
-	# shellcheck disable=SC2317
-	return 1 2>/dev/null || exit 1;
-}
+	printf 'CRITICAL ERROR: This script must be sourced from a file, not executed directly.\n' >&2
+	exit 1
+fi
 
 # -------------------------------------
 # Hardening and initialisation

@@ -69,8 +69,8 @@ EOF
 _script-parse-args() (
 
 	# define parameters for `GNU Getopt` to parse.
-	local -r _script_short_parameters="hvn:"
-	local -r _script_long_parameters="help,version,no-color,name:"
+	local -r _script_short_parameters="hvyn:"
+	local -r _script_long_parameters="help,version,yes,no-color,name:"
 
 	# Set default values for arguments
 	# shellcheck disable=SC2030
@@ -100,6 +100,10 @@ _script-parse-args() (
 			;;
 		--no-color)
 			_init_disable_colors
+			shift
+			;;
+		-y | --yes)
+			_init-assume-yes d
 			shift
 			;;
 		-n | --name)

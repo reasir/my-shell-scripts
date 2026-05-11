@@ -180,6 +180,18 @@ _init_disable_colors() {
 	_C_B_WHITE=''
 }
 
+# Enable non-interactive "yes" answers for subsequent prompts.
+# Intended to be called by scripts after they parse `-y`.
+_init-assume-yes() {
+	if [[ $# -ne 0 ]]; then
+		_echo-critical "function '_init-assume-yes' does not accept arguments."
+		return 1
+	fi
+
+	export _ASSUME_YES=1
+}
+
+
 # -------------------------------------
 # Echo functions
 
@@ -315,6 +327,7 @@ readonly -f _init_set_execution_flags
 readonly -f _init_sanitize_description
 readonly -f _init_check-kernel
 readonly -f _init_disable_colors
+readonly -f _init-assume-yes
 readonly -f _echo-info
 readonly -f _echo-success
 readonly -f _echo-warning

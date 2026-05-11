@@ -10,10 +10,15 @@ _loader-import-modules \
 
 # Ask a yes/no question. Default answer is No.
 # Usage: _ask-yes-no ["Custom question?"]
-# Returns: 0 if yes, 1 if no
+# Returns: `0` if yes, `1` if no.
+# Returns `0` immediately when `assume-yes` mode is enabled.
 _ask-yes-no() {
 	local question="${1:-Are you sure?}"
 	local answer
+
+	if [[ -n "${_ASSUME_YES:-}" ]]; then
+		return 0
+	fi
 
 	# Fail gracefully if not running interactively
 	if [[ ! -t 0 ]]; then

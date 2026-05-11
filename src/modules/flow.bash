@@ -1,8 +1,21 @@
+#!/usr/bin/env bash
+
+# Terminate this script if executed instead of sourcing
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+	printf "CRITICAL ERROR: \`%s\` must be sourced, not executed.\n" "${0##*/}" >&2
+fi ||
+{	
+	# shellcheck disable=SC2317
+	return 1 2>/dev/null || exit 1;
+}
+
+# Source the loader
 source "${_MODULES_DIR}/loader.bash" || {
 	printf "CRITICAL ERROR: Failed to source loader module: %s/../lib/loader.bash\n" "${_SCRIPT_FILE_DIR}" >&2
 	return 1
 }
 
+# Source required modules
 _loader-import-modules \
     "${_MODULES_DIR}/init.bash" \
     || return 1

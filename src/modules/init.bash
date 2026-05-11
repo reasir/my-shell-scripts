@@ -9,6 +9,17 @@
 #
 
 # -------------------------------------
+# Terminate this script if executed instead of sourcing
+#
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+	printf "CRITICAL ERROR: \`%s\` must be sourced, not executed.\n" "${0##*/}" >&2
+fi ||
+{	
+	# shellcheck disable=SC2317
+	return 1 2>/dev/null || exit 1;
+}
+
+# -------------------------------------
 # Hardening and initialisation
 
 # Locale and IFS hardening
@@ -338,7 +349,6 @@ readonly -f _init_terminate_if_calling_script_is_privileged
 readonly -f _init_terminate_if_calling_script_is_unprivileged
 readonly -f _init_require_commands
 readonly -f _init_print_version
-
 
 # -------------------------------------
 # Commands required by this init module

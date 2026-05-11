@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 print_styles_section() {
 	printf '\nStyles:\n'
 	printf '    Normal %sBold%s  %sDim%s  %sItalic%s  %sUnderline%s  %sBlink%s  %sReverse%s  %sStrike%s\n' \

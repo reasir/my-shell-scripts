@@ -108,7 +108,7 @@ _init-sanitize-description() {
     fi
 
     if [[ -z "${!target_var+x}" ]]; then
-        _echo-critical "_init-sanitize-description requires an existing variable: ${target_var}"
+        _echo-critical "\`_init-sanitize-description\` requires an existing variable: ${target_var}"
         return 1
     fi
 

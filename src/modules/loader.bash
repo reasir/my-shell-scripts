@@ -143,7 +143,12 @@ if ! declare -F _loader-import-modules > /dev/null; then
 		done
 
 		return 0
-	} || return 1
-	# Protect the function from being unset or redefined
-	readonly -f _loader-import-modules
+	}
+
+	if ! declare -F _loader-import-modules > /dev/null; then
+		printf "LOADER ERROR: Function \`_loader-import-modules()\` was not created.\n" >&2
+		return 1
+	else
+		readonly -f _loader-import-modules
+	fi
 fi

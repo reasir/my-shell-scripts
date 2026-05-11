@@ -13,13 +13,6 @@ readonly _SUITE_PROJECT_DIR="${HOME}/Projects/my-shell-scripts"
 declare SRC_DIR
 SRC_DIR="$(dirname "$(realpath "$0")")"
 
-# Determine script version
-if [[ -r "${SRC_DIR}/VERSION" ]]; then
-    VERSION="$(<"${SRC_DIR}/VERSION")"
-else
-    VERSION="0.0.0"
-fi
-VERSION="${VERSION%%$'\r'}" # remove possible CR from Windows-formatted files
 
 FORCE=false
 COMMAND=""
@@ -44,11 +37,6 @@ Examples:
     ${SCRIPT_NAME} uninstall -f
     ${SCRIPT_NAME} update
 EOF
-}
-
-show_version() {
-    echo "${SCRIPT_NAME}"
-    echo "Version: ${VERSION}"
 }
 
 do_install() {
@@ -162,50 +150,6 @@ do_uninstall() {
 }
 
 do_update() {
-    local project_version installed_version
-
-    # Check if project directory exists
-    if [[ ! -d "${_SUITE_PROJECT_DIR}/src" ]]; then
-        echo "Error: Project source directory '${_SUITE_PROJECT_DIR}/src' does not exist." >&2
-        exit 1
-    fi
-
-    # Read project version
-    if [[ -r "${_SUITE_PROJECT_DIR}/src/VERSION" ]]; then
-        project_version="$(<"${_SUITE_PROJECT_DIR}/src/VERSION")"
-        project_version="${project_version%%$'\r'}"
-    else
-        echo "Error: Could not determine version of the project to install." >&2
-        exit 1
-    fi
-    # Trim leading/trailing whitespace
-    project_version="${project_version#"${project_version%%[![:space:]]*}"}"
-    project_version="${project_version%"${project_version##*[![:space:]]}"}"
-
-    # Read installed version (if installed)
-    if [[ -r "${_SUITE_INSTALLATION_DIR}/VERSION" ]]; then
-        installed_version="$(<"${_SUITE_INSTALLATION_DIR}/VERSION")"
-        installed_version="${installed_version%%$'\r'}"
-    else
-        echo "Error: Could not determine version of the installed project." >&2
-        exit 1
-    fi
-    # Trim leading/trailing whitespace
-    installed_version="${installed_version#"${installed_version%%[![:space:]]*}"}"
-    installed_version="${installed_version%"${installed_version##*[![:space:]]}"}"
-
-    # Compare versions (simple string comparison)
-    if [[ ${project_version} == "${installed_version}"   ]] && [[ ${FORCE} != true ]]; then
-        echo "Project version is the same as installed version. Nothing to update."
-        echo "Use --force to update anyway."
-        echo
-        echo "Installed version: ${installed_version}"
-        echo "Project version:   ${project_version}"
-        exit 0
-    fi
-
-    echo "Updating: ${installed_version} -> ${project_version}"
-    echo
 
     # Remove symlinks in _SUITE_BIN_DIR that point to _SUITE_INSTALLATION_DIR or nested paths.
     # This must be implemented here (this script manages how to uninstall itself).

@@ -5,6 +5,8 @@
 # Must be sourced in every script and library.
 # Also, sets example for all other libraries.
 #
+# Warning: this module must not source any other modules.
+#
 
 # -------------------------------------
 # Hardening and initialisation
@@ -304,33 +306,7 @@ _init_print_version() {
 	fi
 }
 
-# Ask a yes/no question. Default answer is No.
-# Usage: _ask-yes-no ["Custom question?"]
-# Returns: 0 if yes, 1 if no
-_ask-yes-no() {
-	local question="${1:-Are you sure?}"
-	local answer
 
-	# Fail gracefully if not running interactively
-	if [[ ! -t 0 ]]; then
-		_echo-warning "Non-interactive shell detected. Defaulting to 'No'."
-		return 1
-	fi
-
-	while true; do
-		printf '%s%s%s [y/N]: ' "${_C_BOLD-}" "${question}" "${_C_RESET-}"
-		if ! IFS= read -r answer; then
-			_echo-warning "No input received (EOF). Defaulting to 'No'."
-			return 1
-		fi
-
-		case "${answer,,}" in
-		y | yes) return 0 ;;
-		n | no | "") return 1 ;;
-		*) _echo-warning "Please answer 'y' or 'n'." ;;
-		esac
-	done
-}
 
 readonly -f _init_set_locale
 readonly -f _init_set_ifs
@@ -349,7 +325,12 @@ readonly -f _init_terminate_if_calling_script_is_privileged
 readonly -f _init_terminate_if_calling_script_is_unprivileged
 readonly -f _init_require_commands
 readonly -f _init_print_version
-readonly -f _ask-yes-no
+
+
+# -------------------------------------
+# Commands required by this init module
+_init_require_commands \
+	"uname"
 
 # -------------------------------------
 # Define colors
@@ -424,11 +405,6 @@ else
 	_C_B_WHITE=$'\033[1;37m'
 fi
 
-# -------------------------------------
-# Commands required by this init module
-_init_require_commands \
-	"realpath" \
-	"uname"
 
 
 # -------------------------------------

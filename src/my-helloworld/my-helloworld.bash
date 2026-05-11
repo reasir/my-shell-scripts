@@ -26,6 +26,7 @@ source "${_SCRIPT_FILE_DIR}/../modules/loader.bash" || {
 _script_init() {
 	_loader-import-modules \
 		"${_SCRIPT_FILE_DIR}/../modules/init.bash" \
+		"${_SCRIPT_FILE_DIR}/../modules/flow.bash" \
         || return 1
     _init_require_commands \
 		"getopt" \
@@ -121,7 +122,9 @@ main() {
 	# shellcheck disable=SC2031
 	local -r username="${_script_parameter_name}"
 
-	_echo-info "Hello, ${username}!"
+	if _ask-yes-no "Greet User?"; then
+		_echo-info "Hello, ${username}!"
+	fi
 }
 
 _script-parse-args "$@"

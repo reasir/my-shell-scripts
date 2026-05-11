@@ -27,6 +27,7 @@ _script_init() {
 	_loader-import-modules \
 		"${_SCRIPT_FILE_DIR}/../modules/init.bash" \
 		"${_SCRIPT_FILE_DIR}/../modules/flow.bash" \
+		"${_SCRIPT_FILE_DIR}/main.bash" \
         || return 1
     _init_require_commands \
 		"getopt" \
@@ -73,7 +74,7 @@ _script-parse-args() (
 
 	# Set default values for arguments
 	# shellcheck disable=SC2030
-	local _script_parameter_name="World"
+	local _SCRIPT_PARAMETER_NAME="World"
 
 	# ----------------------------------------
 	# Boiler plate for every `_script-parse-args` function definition
@@ -102,7 +103,7 @@ _script-parse-args() (
 			shift
 			;;
 		-n | --name)
-			_script_parameter_name="$2"
+			_SCRIPT_PARAMETER_NAME="$2"
 			shift 2 # first - past argument, second - past value
 			;;
 		--)
@@ -115,16 +116,7 @@ _script-parse-args() (
 		esac
 	done
 
-	main "$@"
+	_main "$@"
 )
-
-main() {
-	# shellcheck disable=SC2031
-	local -r username="${_script_parameter_name}"
-
-	if _ask-yes-no "Greet User?"; then
-		_echo-info "Hello, ${username}!"
-	fi
-}
 
 _script-parse-args "$@"

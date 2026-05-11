@@ -54,6 +54,7 @@ Options:
   -n, --name NAME  Greet the specified name instead of "World"
 
   --no-color       Disable colored output
+  -y, --yes        Answer "yes" to all questions
   -h, --help       Show this help message and exit
   -v, --version    Show version information and exit
 

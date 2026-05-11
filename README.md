@@ -83,3 +83,11 @@ it searches for source files at a hardcoded path on my computer.
 > Some of the scripts here were written using LLMs.  
 > The scripts with name pattern `my-ai-*` are almost 100% AI-generated.  
 > Other scripts may be partially generated or influenced by AI.
+
+
+## TODO
+
+* "terminate if sourced for modules"
+* refactor function names (`_` -> `-`)
+* deal with `return` in the loader
+* fix `my-shell-scripts.bash`

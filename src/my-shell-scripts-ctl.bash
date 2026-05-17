@@ -1,43 +1,74 @@
 #!/usr/bin/env bash
 
-set -euo pipefail
+_SCRIPT_DESCRIPTION="
+Install, Uninstall and Update \"my-shell-scripts\" suite.
+"
 
-readonly SCRIPT_NAME="my-shell-scripts"
-readonly SHELL_EXTENSIONS=("sh" "bash" "zsh" "fish" "ksh" "csh" "tcsh" "dash")
-readonly _SUITE_BIN_DIR="${HOME}/.local/bin"
-readonly _SUITE_INSTALLATION_DIR="${HOME}/.local/bin/my-shell-scripts"
+_SCRIPT_FILE_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
+readonly _SCRIPT_FILE_DIR
 
-# Directory where I keep my projects to update from there
-readonly _SUITE_PROJECT_DIR="${HOME}/Projects/my-shell-scripts"
+source "${_SCRIPT_FILE_DIR}/modules/loader.bash" || {
+	printf "CRITICAL ERROR: Failed to source loader module: %s/../lib/loader.bash\n" "${_SCRIPT_FILE_DIR}" >&2
+	exit 1
+}
 
-declare SRC_DIR
-SRC_DIR="$(dirname "$(realpath "$0")")"
+_script-init() {
+	_loader-import-modules \
+		"${_SCRIPT_FILE_DIR}/modules/init.bash" \
+		"${_SCRIPT_FILE_DIR}/modules/flow.bash" \
+        || return 1
+    _init-require-commands \
+        "getopt" \
+		"find" \
+		|| return 1
+    _init-sanitize-description "_SCRIPT_DESCRIPTION" \
+		|| return 1
+    _init-terminate-if-calling-script-is-sourced \
+		|| return 1
+    _init-terminate-if-calling-script-is-privileged \
+		|| return 1
+}
+# shellcheck disable=SC2317
+_script-init || { return 1 2>/dev/null || exit 1; }
 
+readonly _SCRIPT_DESCRIPTION
 
-FORCE=false
-COMMAND=""
+print_usage() {
+	cat <<EOF
+${_SCRIPT_INVOKED_BASENAME}:
+${_SCRIPT_DESCRIPTION}
 
-show_help() {
-    cat <<EOF
-Usage: ${SCRIPT_NAME} <command> [options]
+Usage:
+  ${_SCRIPT_INVOKED_BASENAME} COMMAND [options]
 
 Commands:
-    install     Install the shell scripts collection
-    uninstall   Uninstall the shell scripts collection
-    update      Update the shell scripts collection
+  install     Install the shell scripts collection
+  uninstall   Uninstall the shell scripts collection
+  update      Update the shell scripts collection
 
 Options:
-    -f, --force     Force the operation without prompts
-    -h, --help      Show this help message and exit
-    -v, --version   Show version information and exit
+  -y, --yes       Force the operation without prompts
+  -h, --help      Show this help message and exit
+  -v, --version   Show version information and exit
 
 Examples:
-    ${SCRIPT_NAME} install
-    ${SCRIPT_NAME} install --force
-    ${SCRIPT_NAME} uninstall -f
-    ${SCRIPT_NAME} update
+    ${_SCRIPT_INVOKED_BASENAME} install
+    ${_SCRIPT_INVOKED_BASENAME} install --yes
+    ${_SCRIPT_INVOKED_BASENAME} uninstall -y
+    ${_SCRIPT_INVOKED_BASENAME} update
 EOF
 }
+
+
+set -euo pipefail
+
+readonly SHELL_EXTENSIONS=("sh" "bash" "zsh" "fish" "ksh" "csh" "tcsh" "dash")
+
+
+declare SRC_DIR
+SRC_DIR="$(dirname "$(realpath "${_SCRIPT_FILE_ABSOLUTE_PATH}")")"
+
+
 
 do_install() {
     local script_name link_name
@@ -86,7 +117,7 @@ do_install() {
             ln -sf "${script}" "${_SUITE_BIN_DIR}/${link_name}"
             echo "Created link: ${_SUITE_BIN_DIR}/${link_name} -> ${script}"
         else
-            echo "Skipping ${link_name} (already exists, use --force to overwrite)"
+            echo "Skipping ${link_name} (already exists, use --yes/-y to overwrite)"
         fi
     done < <(find "${_SUITE_INSTALLATION_DIR}" -mindepth 2 -type f -name "my-*" -print0)
 
@@ -105,7 +136,7 @@ do_install() {
             ln -sf "${main_script}" "${_SUITE_BIN_DIR}/${link_name}"
             echo "Created link: ${_SUITE_BIN_DIR}/${link_name} -> ${main_script}"
         else
-            echo "Skipping ${link_name} (already exists, use --force to overwrite)"
+            echo "Skipping ${link_name} (already exists, use --yes/-y to overwrite)"
         fi
     fi
 
@@ -122,7 +153,7 @@ do_uninstall() {
             echo "Nothing to uninstall." >&2
             exit 1
         else
-            echo "Warning: Installation directory '${_SUITE_INSTALLATION_DIR}' does not exist. Proceeding due to --force."
+            echo "Warning: Installation directory '${_SUITE_INSTALLATION_DIR}' does not exist. Proceeding due to -yes/-y."
         fi
     fi
 
@@ -150,6 +181,7 @@ do_uninstall() {
 }
 
 do_update() {
+    echo "Updating... (force=${FORCE})"
 
     # Remove symlinks in _SUITE_BIN_DIR that point to _SUITE_INSTALLATION_DIR or nested paths.
     # This must be implemented here (this script manages how to uninstall itself).
@@ -179,46 +211,79 @@ do_update() {
 
 }
 
-parse_args() {
+_script-parse-args() (
+	_init-set-execution-flags
+	_init-set-locale
+
+	local -r _script_short_parameters="hvy"
+	local -r _script_long_parameters="help,version,yes,no-color"
+
+	local parsed
+	parsed=$(
+		getopt \
+		--options "$_script_short_parameters" \
+		--longoptions "$_script_long_parameters" \
+		--name "${_SCRIPT_INVOKED_BASENAME}" -- "$@") || \
+		{
+			_echo-critical "Parsing Error";
+			return 1
+		}
+
+	# `set --` replaces script's received arguments with parsed ones
+	eval set -- "$parsed"
+
+    FORCE=false
+    
     while [[ $# -gt 0 ]]; do
         case "$1" in
             -h | --help)
-                show_help
+                print_usage
                 exit 0
                 ;;
             -v | --version)
-                show_version
+                _init-print-version
                 exit 0
                 ;;
-            -f | --force)
+            --no-color)
+                _init-disable-colors
+                shift
+                ;;
+            -y | --yes)
+                _init-assume-yes
                 FORCE=true
                 shift
                 ;;
-            install | uninstall | update)
-                if [[ -n ${COMMAND} ]]; then
-                    echo "Error: Only one command can be specified" >&2
-                    exit 1
-            fi
-                COMMAND="$1"
+	    	--)
                 shift
-                ;;
+                break
+		    	;;
             *)
-                echo "Error: Unknown option or command: $1" >&2
-                echo "Try '${SCRIPT_NAME} --help' for more information." >&2
+                _echo-critical "Unknown option: $1"
+                echo "Try '${_SCRIPT_INVOKED_BASENAME} --help' for more information." >&2
                 exit 1
                 ;;
         esac
     done
-}
 
-main() {
-    parse_args "$@"
 
-    if [[ -z ${COMMAND} ]]; then
-        echo "Error: No command specified" >&2
-        echo "Try '${SCRIPT_NAME} --help' for more information." >&2
-        exit 1
+    # Validate that exactly one non-option argument (the command) remains
+    if [[ $# -ne 1 ]]; then
+        _echo-critical "Exactly one command must be provided."
+        echo "Try '${_SCRIPT_INVOKED_BASENAME} --help' for more information." >&2
+        return 1
     fi
+
+    COMMAND="$1"
+
+    case "${COMMAND}" in
+        install | uninstall | update)
+            ;;
+        *)
+            _echo-critical "Unknown command: '${COMMAND}'"
+            echo "Try '${_SCRIPT_INVOKED_BASENAME} --help' for more information." >&2
+            return 1
+            ;;
+    esac
 
     case "${COMMAND}" in
         install)
@@ -231,6 +296,6 @@ main() {
             do_update
             ;;
     esac
-}
+)
 
-main "$@"
+_script-parse-args "$@"

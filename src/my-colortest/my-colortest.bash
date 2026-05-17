@@ -35,9 +35,11 @@ readonly _SCRIPT_DESCRIPTION
 
 print_usage() {
 	cat <<EOF
-Usage: ${_SCRIPT_INVOKED_BASENAME} [OPTIONS]
-
+${_SCRIPT_INVOKED_BASENAME}:
 ${_SCRIPT_DESCRIPTION}
+
+Usage:
+  ${_SCRIPT_INVOKED_BASENAME} [OPTIONS]
 
 Options:
   --no-color       Disable colored output
@@ -53,28 +55,34 @@ EOF
 }
 
 _script-parse-args() (
-	local -r _script_short_parameters='hv'
-	local -r _script_long_parameters='help,version'
-
 	_init-set-execution-flags
 	_init-set-locale
 
-	local parsed
-	parsed=$(getopt --options "$_script_short_parameters" --longoptions "$_script_long_parameters" --name "${_SCRIPT_INVOKED_BASENAME}" -- "$@") ||
-		exit 1
+	local -r _script_short_parameters='hv'
+	local -r _script_long_parameters='help,version'
 
-	# `set --` replaces script's received arguments with parsed ones
+	local parsed
+	parsed=$(
+		getopt \
+		--options "$_script_short_parameters" \
+		--longoptions "$_script_long_parameters" \
+		--name "${_SCRIPT_INVOKED_BASENAME}" -- "$@") || \
+		{
+			_echo-critical "Parsing Error";
+			return 1
+		}
+
 	eval set -- "$parsed"
 
 	while true; do
 		case "$1" in
 		-h | --help)
 			print_usage
-			exit 0
+			return 0
 			;;
 		-v | --version)
 			_init-print-version
-			exit 0
+			return 0
 			;;
 		--)
 			shift
@@ -82,6 +90,7 @@ _script-parse-args() (
 			;;
 		*)
 			_echo-critical "Unexpected error parsing arguments"
+			return 1
 			;;
 		esac
 	done

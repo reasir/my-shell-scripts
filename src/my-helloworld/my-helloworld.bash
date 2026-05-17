@@ -46,9 +46,11 @@ readonly _SCRIPT_DESCRIPTION
 
 print_usage() {
 	cat <<EOF
-Usage: ${_SCRIPT_INVOKED_BASENAME} [OPTIONS]
-
+${_SCRIPT_INVOKED_BASENAME}:
 ${_SCRIPT_DESCRIPTION}
+
+Usage:
+  ${_SCRIPT_INVOKED_BASENAME} [OPTIONS]
 
 Options:
   -n, --name NAME  Greet the specified name instead of "World"
@@ -68,6 +70,10 @@ EOF
 }
 
 _script-parse-args() (
+	# ----------------------------------------
+	# Boiler plate for every `_script-parse-args` function definition
+	_init-set-execution-flags
+	_init-set-locale
 
 	# define parameters for `GNU Getopt` to parse.
 	local -r _script_short_parameters="hvyn:"
@@ -77,14 +83,18 @@ _script-parse-args() (
 	# shellcheck disable=SC2030
 	local _SCRIPT_PARAMETER_NAME="World"
 
-	# ----------------------------------------
-	# Boiler plate for every `_script-parse-args` function definition
-	_init-set-execution-flags
-	_init-set-locale
 
 	local parsed
-	parsed=$(getopt --options "$_script_short_parameters" --longoptions "$_script_long_parameters" --name "${_SCRIPT_INVOKED_BASENAME}" -- "$@") ||
-		exit 1
+	parsed=$(
+		getopt \
+		--options "$_script_short_parameters" \
+		--longoptions "$_script_long_parameters" \
+		--name "${_SCRIPT_INVOKED_BASENAME}" -- "$@") || \
+		{
+			_echo-critical "Parsing Error"
+			return 1
+		}
+
 
 	# `set --` replaces script's received arguments with parsed ones
 	eval set -- "$parsed"
@@ -93,11 +103,11 @@ _script-parse-args() (
 		case "$1" in
 		-h | --help)
 			print_usage
-			exit 0
+			return 0
 			;;
 		-v | --version)
 			_init-print-version
-			exit 0
+			return 0
 			;;
 		--no-color)
 			_init-disable-colors
@@ -107,16 +117,14 @@ _script-parse-args() (
 			_init-assume-yes
 			shift
 			;;
-		-n | --name)
-			_SCRIPT_PARAMETER_NAME="$2"
-			shift 2 # first - past argument, second - past value
-			;;
 		--)
+			# End of options delimiter reached
 			shift
 			break
 			;;
 		*)
 			_echo-critical "Unexpected error parsing arguments"
+			return 1
 			;;
 		esac
 	done

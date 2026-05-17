@@ -93,7 +93,6 @@ _init-set-execution-flags() {
 _init-sanitize-description() {
     local target_var
     local description
-    local extglob_was_enabled='false'
 
     if [[ $# -ne 1 ]]; then
         _echo-critical "_init-sanitize-description expects exactly one argument."
@@ -113,20 +112,21 @@ _init-sanitize-description() {
     fi
 
     description="${!target_var}"
-    description="${description//$'\r'/$'\n'}"
 
-    if shopt -q extglob; then
-        extglob_was_enabled='true'
-    else
-        shopt -s extglob
-    fi
+	# Remove leading and trailing whitespaces and newlines
+	if [[ "$description" =~ ^[[:space:]]*([^[:space:]](.*[^[:space:]])?)[[:space:]]*$ ]]; then
+		description="${BASH_REMATCH[1]}"
+	else
+		# If description entirely whitespace or empty
+		description=""
+	fi
 
-    description="${description##+($'\n')}"
-    description="${description%%+($'\n')}"
-
-    if [[ "${extglob_was_enabled}" != 'true' ]]; then
-        shopt -u extglob
-    fi
+	# Intent
+	local shifted_description=""
+	while IFS= read -r line; do
+		shifted_description+="  $line"$'\n'
+	done <<< "$description"
+	description="${shifted_description%$'\n'}"
 
     printf -v "${target_var}" '%s' "${description}"
 }
@@ -215,7 +215,7 @@ _echo-success() {
 
 # Warning message
 _echo-warning() {
-	printf '%s%sWarning:%s %s\n' "${_C_BOLD-}" "${_C_YELLOW-}" "${_C_RESET-}" "$*"
+	printf '%s%sWarning:%s %s\n' "${_C_BOLD-}" "${_C_YELLOW-}" "${_C_RESET-}" "$*" >&2
 }
 
 # Error message

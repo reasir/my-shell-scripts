@@ -10,12 +10,6 @@ but at least it's supposed to work.
 The operation logic of the scripts might not be obvious to anyone but me,
 but feel free to take some notes.
 
-> [!CAUTION]
-> At the moment, the project is in early alpha stage,
-> because I'm in the process of transferring all my scripts
-> here (to the centralized repository).
-
-
 ## Management
 
 ### Install

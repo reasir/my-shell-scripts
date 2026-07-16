@@ -42,7 +42,6 @@ Usage:
   ${_SCRIPT_INVOKED_BASENAME} [OPTIONS]
 
 Options:
-  --no-color       Disable colored output
   -h, --help       Show this help message and exit
   -v, --version    Show version information and exit
 

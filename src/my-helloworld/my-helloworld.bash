@@ -109,6 +109,10 @@ _script-parse-args() (
 			_init-print-version
 			return 0
 			;;
+		-n | --name)
+			_SCRIPT_PARAMETER_NAME="$2"
+			shift 2
+			;;
 		--no-color)
 			_init-disable-colors
 			shift

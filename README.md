@@ -24,13 +24,12 @@ cd my-shell-scripts
 
 Run installation script:
 ```bash
-chmod ug+x ./src/my-shell-scripts.bash
-./src/my-shell-scripts.bash install
+chmod ug+x ./src/my-shell-scripts-ctl.bash
+./src/my-shell-scripts-ctl.bash install
 ```
 
-This will copy the content of `./src` directory
-into `~/.local/bash/my-shell-scripts`,
-and create symlinks to the scripts in `~/.local/bin`
+This will copy the contents of `src/` into `~/.local/bin/my-shell-scripts`,
+and create symlinks to the scripts in `~/.local/bin`.
 
 Next, remove the project if no longer needed:
 ```bash
@@ -48,8 +47,8 @@ my-shell-scripts uninstall
 
 This will call installed script that deletes:
 * Symlinks in `~/.local/bin`;
-* Project directory `~/.local/bash/my-shell-scripts`  
-  (itself included: `~/.local/bash/my-shell-scripts/src/my-shell-scripts.bash`)
+* Installation directory `~/.local/bin/my-shell-scripts`
+  (including `~/.local/bin/my-shell-scripts/my-shell-scripts-ctl.bash`)
 
 Or, just delete files above manually.
 
@@ -64,11 +63,11 @@ cd my-shell-scripts
 
 Run:
 ```bash
-./src/my-shell-scripts.bash update
+./src/my-shell-scripts-ctl.bash update
 ```
 
-Don't run the `update` command on the installed script;  
-it searches for source files at a hardcoded path on my computer.
+The `update` command reinstalls from `~/Projects/my-shell-scripts/src/my-shell-scripts-ctl.bash`.
+Keep your development checkout at that path, or adjust `_SUITE_PROJECT_DIR` in `src/modules/init.bash` before using `update`.
 
 ---------------------------------------
 
@@ -81,5 +80,5 @@ it searches for source files at a hardcoded path on my computer.
 
 ## TODO
 
-* fix `my-shell-scripts.bash`
+* make `update` discover the current checkout instead of relying on `_SUITE_PROJECT_DIR`
 * `_init-assume-yes` -> `_flow-assume-yes`

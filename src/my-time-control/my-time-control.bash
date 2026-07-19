@@ -14,7 +14,7 @@ source "${_SCRIPT_FILE_DIR}/../modules/loader.bash" || {
 	exit 1
 }
 
-_script-init() {
+__init() {
 	_loader-import-modules \
 		"${_SCRIPT_FILE_DIR}/../modules/init.bash" \
 		"${_SCRIPT_FILE_DIR}/../modules/flow.bash" \
@@ -34,11 +34,11 @@ _script-init() {
 		|| return 1
 }
 # shellcheck disable=SC2317
-_script-init || { return 1 2>/dev/null || exit 1; }
+__init || { return 1 2>/dev/null || exit 1; }
 
 readonly _SCRIPT_DESCRIPTION
 
-print_usage() {
+__print-help() {
 	cat <<EOF
 ${_SCRIPT_INVOKED_BASENAME}:
 ${_SCRIPT_DESCRIPTION}
@@ -66,18 +66,18 @@ Examples:
 EOF
 }
 
-_script-parse-args() (
+__parse-args() (
 	_init-set-execution-flags
 	_init-set-locale
 
-	local -r _script_short_parameters='hvy'
-	local -r _script_long_parameters='help,version,yes,no-color'
+	local -r __short_parameters='hvy'
+	local -r __long_parameters='help,version,yes,no-color'
 
 	local parsed
 	parsed=$(
 		getopt \
-		--options "${_script_short_parameters}" \
-		--longoptions "${_script_long_parameters}" \
+		--options "${__short_parameters}" \
+		--longoptions "${__long_parameters}" \
 		--name "${_SCRIPT_INVOKED_BASENAME}" -- "$@"
 	) || {
 		_echo-critical "Parsing Error"
@@ -89,7 +89,7 @@ _script-parse-args() (
 	while true; do
 		case "$1" in
 		-h | --help)
-			print_usage
+			__print-help
 			return 0
 			;;
 		-v | --version)
@@ -123,13 +123,13 @@ _script-parse-args() (
 
     case "$1" in
     one-hour-advance)
-		_script-advance-one-hour || return 1
+		advance-one-hour || return 1
 		;;
     one-hour-retard)
-		_script-retard-one-hour || return 1
+		retard-one-hour || return 1
 		;;
     convert-to-utc)
-		_script-convert-to-utc || return 1
+		convert-to-utc || return 1
 		;;
     *)
         _echo-critical "Unknown command: '$1'"
@@ -139,4 +139,4 @@ _script-parse-args() (
     esac
 )
 
-_script-parse-args "$@"
+__parse-args "$@"

@@ -5,11 +5,11 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 	exit 1
 fi
 
-_script-read-current-timezone() {
+__read-current-timezone() {
 	timedatectl show --property=Timezone --value
 }
 
-_script-read-current-offset-minutes() {
+__read-current-offset-minutes() {
 	local offset
 	local sign
 	local hours
@@ -35,7 +35,7 @@ _script-read-current-offset-minutes() {
 	printf '%d\n' "${total_minutes}"
 }
 
-_script-parse-offset-hours() {
+__parse-offset-hours() {
 	local -r timezone="$1"
 	local sign
 	local hours
@@ -63,7 +63,7 @@ _script-parse-offset-hours() {
 	printf '%d\n' "${hours}"
 }
 
-_script-format-timezone() {
+__format-timezone() {
 	local -r offset_hours="$1"
 	local absolute_hours
 
@@ -81,7 +81,7 @@ _script-format-timezone() {
 	printf 'Etc/GMT+%d\n' "${absolute_hours}"
 }
 
-_script-round-offset-minutes-to-hours() {
+__round-offset-minutes-to-hours() {
 	local -r offset_minutes="$1"
 	local absolute_offset_minutes
 	local absolute_offset_hours
@@ -112,16 +112,16 @@ _script-round-offset-minutes-to-hours() {
 }
 
 
-_script-advance-one-hour() {
+advance-one-hour() {
 	local current_timezone
 	local current_offset_hours
 	local next_offset_hours
 	local target_timezone
 
-	current_timezone="$(_script-read-current-timezone)"
-	current_offset_hours="$(_script-parse-offset-hours "${current_timezone}")" || return 1
+	current_timezone="$(__read-current-timezone)"
+	current_offset_hours="$(__parse-offset-hours "${current_timezone}")" || return 1
 	next_offset_hours=$((current_offset_hours + 1))
-	target_timezone="$(_script-format-timezone "${next_offset_hours}")"
+	target_timezone="$(__format-timezone "${next_offset_hours}")"
 
 	if [[ "${target_timezone}" == 'Etc/GMT-15' ]]; then
 		_echo-critical "Cannot advance one more hour from ${current_timezone}; no matching Etc/GMT timezone exists."
@@ -131,16 +131,16 @@ _script-advance-one-hour() {
 	_main "${current_timezone}" "${target_timezone}"
 }
 
-_script-retard-one-hour() {
+retard-one-hour() {
 	local current_timezone
 	local current_offset_hours
 	local next_offset_hours
 	local target_timezone
 
-	current_timezone="$(_script-read-current-timezone)"
-	current_offset_hours="$(_script-parse-offset-hours "${current_timezone}")" || return 1
+	current_timezone="$(__read-current-timezone)"
+	current_offset_hours="$(__parse-offset-hours "${current_timezone}")" || return 1
 	next_offset_hours=$((current_offset_hours - 1))
-	target_timezone="$(_script-format-timezone "${next_offset_hours}")"
+	target_timezone="$(__format-timezone "${next_offset_hours}")"
 
 	if [[ "${target_timezone}" == 'Etc/GMT+13' ]]; then
 		_echo-critical "Cannot retard one more hour from ${current_timezone}; no matching Etc/GMT timezone exists."
@@ -150,16 +150,16 @@ _script-retard-one-hour() {
 	_main "${current_timezone}" "${target_timezone}"
 }
 
-_script-convert-to-utc() {
+convert-to-utc() {
 	local current_timezone
 	local current_offset_minutes
 	local target_offset_hours
 	local target_timezone
 
-	current_timezone="$(_script-read-current-timezone)"
-	current_offset_minutes="$(_script-read-current-offset-minutes)" || return 1
-	target_offset_hours="$(_script-round-offset-minutes-to-hours "${current_offset_minutes}")" || return 1
-	target_timezone="$(_script-format-timezone "${target_offset_hours}")"
+	current_timezone="$(__read-current-timezone)"
+	current_offset_minutes="$(__read-current-offset-minutes)" || return 1
+	target_offset_hours="$(__round-offset-minutes-to-hours "${current_offset_minutes}")" || return 1
+	target_timezone="$(__format-timezone "${target_offset_hours}")"
 
 	_main "${current_timezone}" "${target_timezone}"
 }

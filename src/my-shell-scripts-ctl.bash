@@ -18,7 +18,7 @@ source "${_SCRIPT_FILE_DIR}/modules/loader.bash" || {
     exit 1
 }
 
-_script-init() {
+__init() {
     _loader-import-modules \
         "${_SCRIPT_FILE_DIR}/modules/init.bash" \
         "${_SCRIPT_FILE_DIR}/modules/flow.bash" \
@@ -42,7 +42,7 @@ _script-init() {
         || return 1
 }
 # shellcheck disable=SC2317
-_script-init || { return 1 2>/dev/null || exit 1; }
+__init || { return 1 2>/dev/null || exit 1; }
 
 readonly _SCRIPT_DESCRIPTION
 
@@ -58,7 +58,7 @@ declare -r _SUITE_DEV_DIR
 _SUITE_SHELL_EXTENSIONS=("sh" "bash" "zsh" "fish" "ksh" "csh" "tcsh" "dash")
 declare -ra _SUITE_SHELL_EXTENSIONS
 
-print_usage() {
+__print-help() {
     cat <<EOF
 ${_SCRIPT_INVOKED_BASENAME}:
 ${_SCRIPT_DESCRIPTION}
@@ -87,24 +87,24 @@ EOF
 }
 
 
-_script-is-running-from-installed-copy() {
+__is-running-from-installed-copy() {
     [[ "${_SCRIPT_FILE_ABSOLUTE_PATH}" == "$(realpath -m "${_SUITE_INSTALLATION_DIR}")"/* ]]
 }
 
-_script-has-valid-suite-dev-dir() {
+__has-valid-suite-dev-dir() {
     [[ "${_SUITE_DEV_DIR}" != "${_SUITE_BIN_DIR}" ]] && [[ "${_SUITE_DEV_DIR}" != "${_SUITE_BIN_DIR}"/* ]] && [[ -d "${_SUITE_DEV_DIR}/src" ]]
 }
 
-_script-install() {
+install-suite() {
     local script
     local script_name
 
-    if _script-is-running-from-installed-copy; then
+    if __is-running-from-installed-copy; then
         _echo-critical "Already installed. Use 'update' to update."
         return 1
     fi
 
-    if ! _script-has-valid-suite-dev-dir; then
+    if ! __has-valid-suite-dev-dir; then
         _echo-critical "Development checkout must resolve outside ${_SUITE_BIN_DIR}: ${_SUITE_DEV_DIR}"
         return 1
     fi
@@ -153,7 +153,7 @@ _script-install() {
     _echo-success 'Installation complete.'
 }
 
-_script-uninstall() {
+uninstall-suite() {
     if [[ ! -d "${_SUITE_INSTALLATION_DIR}" ]]; then
         if [[ -z "${_ASSUME_YES:-}" ]]; then
             _echo-critical "Installation directory does not exist: ${_SUITE_INSTALLATION_DIR}"
@@ -201,13 +201,13 @@ _script-uninstall() {
     _echo-success 'Uninstallation complete.'
 }
 
-_script-update() {
-    if _script-is-running-from-installed-copy; then
+update-suite() {
+    if __is-running-from-installed-copy; then
         _echo-critical 'Update must be run from a development checkout, not from the installed copy.'
         return 1
     fi
 
-    if ! _script-has-valid-suite-dev-dir; then
+    if ! __has-valid-suite-dev-dir; then
         _echo-critical "Development checkout must resolve outside ${_SUITE_BIN_DIR}: ${_SUITE_DEV_DIR}"
         return 1
     fi
@@ -227,25 +227,25 @@ _script-update() {
     echo
 
     _ASSUME_YES=1
-    _script-uninstall
+    uninstall-suite
     echo
-    _script-install
+    install-suite
 }
 
-_script-parse-args() (
+__parse-args() (
     # ----------------------------------------
-    # Boiler plate for every `_script-parse-args` function definition
+    # Boiler plate for every `__parse-args` function definition
     _init-set-execution-flags
     _init-set-locale
 
-    local -r _script_short_parameters='hvy'
-    local -r _script_long_parameters='help,version,yes,no-color'
+    local -r __short_parameters='hvy'
+    local -r __long_parameters='help,version,yes,no-color'
 
     local parsed
     parsed=$(
         getopt \
-        --options "${_script_short_parameters}" \
-        --longoptions "${_script_long_parameters}" \
+        --options "${__short_parameters}" \
+        --longoptions "${__long_parameters}" \
         --name "${_SCRIPT_INVOKED_BASENAME}" -- "$@"
     ) || {
         _echo-critical 'Parsing Error'
@@ -258,7 +258,7 @@ _script-parse-args() (
     while true; do
         case "$1" in
         -h | --help)
-            print_usage
+            __print-help
             return 0
             ;;
         -v | --version)
@@ -293,13 +293,13 @@ _script-parse-args() (
     # Dispatch the requested command directly here instead of through a one-use wrapper.
     case "$1" in
     install)
-        _script-install || return 1
+        install-suite || return 1
         ;;
     uninstall)
-        _script-uninstall || return 1
+        uninstall-suite || return 1
         ;;
     update)
-        _script-update || return 1
+        update-suite || return 1
         ;;
     *)
         _echo-critical "Unknown command: '$1'"
@@ -309,4 +309,4 @@ _script-parse-args() (
     esac
 )
 
-_script-parse-args "$@"
+__parse-args "$@"

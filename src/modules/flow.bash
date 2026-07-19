@@ -8,7 +8,7 @@ fi
 
 # Source the loader
 source "${_MODULES_DIR}/loader.bash" || {
-	printf "CRITICAL ERROR: Failed to source loader module: %s/../lib/loader.bash\n" "${_SCRIPT_FILE_DIR}" >&2
+	printf "CRITICAL ERROR: Failed to source loader module: %s/loader.bash\n" "${_MODULES_DIR}" >&2
 	return 1
 }
 
@@ -17,6 +17,16 @@ _loader-import-modules \
     "${_MODULES_DIR}/init.bash" \
     || return 1
 
+# Enable non-interactive "yes" answers for subsequent prompts.
+# Intended to be called by scripts after they parse `-y`.
+_flow-assume-yes() {
+	if [[ $# -ne 0 ]]; then
+		_echo-critical "function '_flow-assume-yes' does not accept arguments."
+		return 1
+	fi
+
+	export _ASSUME_YES=1
+}
 
 # Ask a yes/no question. Default answer is No.
 # Usage: _ask-yes-no ["Custom question?"]
@@ -51,4 +61,5 @@ _ask-yes-no() {
 	done
 }
 
+readonly -f _flow-assume-yes
 readonly -f _ask-yes-no

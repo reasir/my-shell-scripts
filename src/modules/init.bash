@@ -188,17 +188,6 @@ _init-disable-colors() {
 	_C_B_WHITE=''
 }
 
-# Enable non-interactive "yes" answers for subsequent prompts.
-# Intended to be called by scripts after they parse `-y`.
-_init-assume-yes() {
-	if [[ $# -ne 0 ]]; then
-		_echo-critical "function '_init-assume-yes' does not accept arguments."
-		return 1
-	fi
-
-	export _ASSUME_YES=1
-}
-
 
 # -------------------------------------
 # Echo functions
@@ -235,7 +224,7 @@ _echo-critical() {
 
 _init-check-kernel() {
 	if [[ "$(uname -s)" != "Linux" ]]; then
-		_echo-critical 'Linux kernel is required.\n'
+		_echo-critical 'Linux kernel is required.'
 		return 1
 	fi
 }
@@ -311,6 +300,8 @@ _init-require-commands() {
 
 # Prints version of the script, stored in the $_SCRIPT_VERSION
 _init-print-version() {
+	local suite_bin_dir="${_SUITE_BIN_DIR:-${HOME}/.local/bin}"
+
 	printf '%s: %s' "${_SCRIPT_INVOKED_BASENAME%%.*}" "${_SCRIPT_VERSION}"
 
 	if [[ "${_SCRIPT_FILE_ABSOLUTE_PATH}" == "${_SUITE_INSTALLATION_DIR}"/* ]]; then
@@ -319,7 +310,7 @@ _init-print-version() {
 		printf "\n(non-installed version"
 	fi
 
-	if [[ "${_SCRIPT_INVOKED_ABSOLUTE_PATH}" == "${_SUITE_BIN_DIR}"/* ]]; then
+	if [[ "${_SCRIPT_INVOKED_ABSOLUTE_PATH}" == "${suite_bin_dir}"/* ]]; then
 		printf ", in \$PATH)\n"
 	else
 		printf ")\n"
@@ -335,7 +326,6 @@ readonly -f _init-set-execution-flags
 readonly -f _init-sanitize-description
 readonly -f _init-check-kernel
 readonly -f _init-disable-colors
-readonly -f _init-assume-yes
 readonly -f _echo-info
 readonly -f _echo-success
 readonly -f _echo-warning
@@ -433,14 +423,6 @@ fi
 # Installation directory of the `my-shell-scripts` suite
 _SUITE_INSTALLATION_DIR="${HOME}/.local/bin/my-shell-scripts"
 declare -gr _SUITE_INSTALLATION_DIR
-
-# Local development directory of `my-shell-scripts` suite
-_SUITE_PROJECT_DIR="${HOME}/Projects/my-shell-scripts"
-declare -gr _SUITE_PROJECT_DIR
-
-## Bin directory that in the $PATH with symlinks
-_SUITE_BIN_DIR="${HOME}/.local/bin"
-declare -gr _SUITE_BIN_DIR
 
 # Raw value of `$0` (symlink, script)
 _SCRIPT_INVOKED_PATH="$0"

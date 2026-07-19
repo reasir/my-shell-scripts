@@ -97,7 +97,7 @@ if ! declare -F _loader-import-modules > /dev/null; then
 		# Apply hardened settings — also persist into sourced modules.
 		set -Eeu -o pipefail -o noclobber
 		shopt -s inherit_errexit
-		LC_ALL=C.UTF-8
+		LC_ALL=C
 
 		local _loader_module_path
 		local _loader_module_absolute_path

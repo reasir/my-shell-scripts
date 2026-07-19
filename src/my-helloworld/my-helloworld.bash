@@ -19,7 +19,7 @@ readonly _SCRIPT_FILE_DIR
 
 # Source modules loader and import required modules
 source "${_SCRIPT_FILE_DIR}/../modules/loader.bash" || {
-	printf "CRITICAL ERROR: Failed to source loader module: %s/../lib/loader.bash\n" "${_SCRIPT_FILE_DIR}" >&2
+	printf "CRITICAL ERROR: Failed to source loader module: %s/../modules/loader.bash\n" "${_SCRIPT_FILE_DIR}" >&2
 	exit 1
 }
 
@@ -118,7 +118,7 @@ _script-parse-args() (
 			shift
 			;;
 		-y | --yes)
-			_init-assume-yes
+			_flow-assume-yes
 			shift
 			;;
 		--)

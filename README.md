@@ -30,6 +30,7 @@ chmod ug+x ./src/my-shell-scripts-ctl.bash
 
 This will copy the contents of `src/` into `~/.local/bin/my-shell-scripts`,
 and create symlinks to the scripts in `~/.local/bin`.
+The installed suite control command is `my-shell-scripts-ctl`.
 
 Next, remove the project if no longer needed:
 ```bash
@@ -42,7 +43,7 @@ rm -rf ./my-shell-scripts
 
 Just run:
 ```bash
-my-shell-scripts uninstall
+my-shell-scripts-ctl uninstall
 ```
 
 This will call installed script that deletes:
@@ -66,8 +67,8 @@ Run:
 ./src/my-shell-scripts-ctl.bash update
 ```
 
-The `update` command reinstalls from `~/Projects/my-shell-scripts/src/my-shell-scripts-ctl.bash`.
-Keep your development checkout at that path, or adjust `_SUITE_PROJECT_DIR` in `src/modules/init.bash` before using `update`.
+The `update` command must be run from a development checkout.
+It refuses to run from the installed `my-shell-scripts-ctl` command.
 
 ---------------------------------------
 
@@ -76,9 +77,3 @@ Keep your development checkout at that path, or adjust `_SUITE_PROJECT_DIR` in `
 > Some of the scripts here were written using LLMs.  
 > The scripts with name pattern `my-ai-*` are almost 100% AI-generated.  
 > Other scripts may be partially generated or influenced by AI.
-
-
-## TODO
-
-* make `update` discover the current checkout instead of relying on `_SUITE_PROJECT_DIR`
-* `_init-assume-yes` -> `_flow-assume-yes`

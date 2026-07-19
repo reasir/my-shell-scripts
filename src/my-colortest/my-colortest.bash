@@ -9,7 +9,7 @@ _SCRIPT_FILE_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
 readonly _SCRIPT_FILE_DIR
 
 source "${_SCRIPT_FILE_DIR}/../modules/loader.bash" || {
-	printf "CRITICAL ERROR: Failed to source loader module: %s/../lib/loader.bash\n" "${_SCRIPT_FILE_DIR}" >&2
+	printf "CRITICAL ERROR: Failed to source loader module: %s/../modules/loader.bash\n" "${_SCRIPT_FILE_DIR}" >&2
 	exit 1
 }
 
@@ -42,6 +42,7 @@ Usage:
   ${_SCRIPT_INVOKED_BASENAME} [OPTIONS]
 
 Options:
+	--no-color       Disable colored output
   -h, --help       Show this help message and exit
   -v, --version    Show version information and exit
 
@@ -58,7 +59,7 @@ _script-parse-args() (
 	_init-set-locale
 
 	local -r _script_short_parameters='hv'
-	local -r _script_long_parameters='help,version'
+	local -r _script_long_parameters='help,version,no-color'
 
 	local parsed
 	parsed=$(
@@ -82,6 +83,10 @@ _script-parse-args() (
 		-v | --version)
 			_init-print-version
 			return 0
+			;;
+		--no-color)
+			_init-disable-colors
+			shift
 			;;
 		--)
 			shift

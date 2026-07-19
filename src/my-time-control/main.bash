@@ -48,7 +48,7 @@ __parse-offset-hours() {
 	esac
 
 	if [[ ! "${timezone}" =~ ^Etc/GMT([+-])([0-9]{1,2})$ ]]; then
-		_echo-critical "Current timezone must match the pattern Etc/GMT*: ${timezone}"
+		_echo-critical "Current timezone (${timezone}) is not UTC/GMT*"
 		return 1
 	fi
 
@@ -85,19 +85,11 @@ __round-offset-minutes-to-hours() {
 	local -r offset_minutes="$1"
 	local absolute_offset_minutes
 	local absolute_offset_hours
-	local difference_minutes
 	local rounded_offset_hours
 
 	absolute_offset_minutes=$((offset_minutes < 0 ? -offset_minutes : offset_minutes))
 	absolute_offset_hours=$(((absolute_offset_minutes + 30) / 60))
-	difference_minutes=$((absolute_offset_minutes - absolute_offset_hours * 60))
-	difference_minutes=$((difference_minutes < 0 ? -difference_minutes : difference_minutes))
 	rounded_offset_hours="${absolute_offset_hours}"
-
-	if ((difference_minutes > 1)); then
-		_echo-critical "Current UTC offset cannot be represented by an Etc/GMT timezone within one minute: ${offset_minutes} minutes."
-		return 1
-	fi
 
 	if ((offset_minutes < 0)); then
 		rounded_offset_hours=$((-absolute_offset_hours))

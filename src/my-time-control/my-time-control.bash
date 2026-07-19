@@ -49,7 +49,7 @@ Usage:
 Commands:
   one-hour-retard   Move the local clock one hour backward
   one-hour-advance  Move the local clock one hour forward
-	convert-to-utc    Change to the nearest equivalent Etc/GMT timezone
+  convert-to-utc    Change to the nearest equivalent Etc/GMT timezone
 
 Options:
   --no-color        Disable colored output
@@ -60,7 +60,7 @@ Options:
 Examples:
   ${_SCRIPT_INVOKED_BASENAME} one-hour-retard
   ${_SCRIPT_INVOKED_BASENAME} one-hour-advance --yes
-	${_SCRIPT_INVOKED_BASENAME} convert-to-utc
+  ${_SCRIPT_INVOKED_BASENAME} convert-to-utc
   ${_SCRIPT_INVOKED_BASENAME} --help
 
 EOF

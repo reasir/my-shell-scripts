@@ -52,21 +52,21 @@ if ! declare -F _loader-import-modules > /dev/null; then
 		fi
 
 		# Save current `set` options (as restorable commands).
-		local _loader_saved_setopts
-		_loader_saved_setopts="$(set +o)"
+		local saved_setopts
+		saved_setopts="$(set +o)"
 
 		# Capture full shopt state and schedule its restoration on function return.
-		local _loader_saved_shopt
-		_loader_saved_shopt=$(shopt -p)
+		local saved_shopt
+		saved_shopt=$(shopt -p)
 
 		# Save LC_ALL state.
-		local _loader_lc_all_was_set=0
-		[[ -v LC_ALL ]] && _loader_lc_all_was_set=1
-		local _loader_saved_lc_all="${LC_ALL:-}"
+		local lc_all_was_set=0
+		[[ -v LC_ALL ]] && lc_all_was_set=1
+		local saved_lc_all="${LC_ALL:-}"
 
 		# Save any existing RETURN trap so nested calls don't clobber it
-		local _loader_saved_return_trap
-		_loader_saved_return_trap="$(trap -p RETURN)"
+		local saved_return_trap
+		saved_return_trap="$(trap -p RETURN)"
 
 		# Create global variable with path to `modules` directory
 		if [ -z "${_MODULES_DIR+x}" ]; then
@@ -81,16 +81,16 @@ if ! declare -F _loader-import-modules > /dev/null; then
 		# Use a trap on RETURN of a named function to avoid
 		# conflicts with nested `_loader-import-modules` calls.
 		trap '
-			eval "${_loader_saved_setopts}"
-			eval "${_loader_saved_shopt}"
-			if ((_loader_lc_all_was_set)); then
+			eval "${saved_setopts}"
+			eval "${saved_shopt}"
+			if ((lc_all_was_set)); then
 				LC_ALL="${_loader_saved_lc_all}"
 			else
 				unset LC_ALL
 			fi
 			# Restore the previous RETURN trap (or clear it)
-			if [[ -n "${_loader_saved_return_trap}" ]]; then
-				eval "${_loader_saved_return_trap}"
+			if [[ -n "${saved_return_trap}" ]]; then
+				eval "${saved_return_trap}"
 			fi
 		' RETURN
 
@@ -99,46 +99,46 @@ if ! declare -F _loader-import-modules > /dev/null; then
 		shopt -s inherit_errexit
 		LC_ALL=C
 
-		local _loader_module_path
-		local _loader_module_absolute_path
-		local _loader_module_source_status
+		local module_path
+		local module_absolute_path
+		local module_source_status
 
-		for _loader_module_path in "$@"; do
+		for module_path in "$@"; do
 
 			# Guard against empty arguments
-			if [[ -z "${_loader_module_path}" ]]; then
+			if [[ -z "${module_path}" ]]; then
 				printf "LOADER ERROR: Empty module path argument passed to \'_loader-import-modules\'.\n" >&2
 				return 1
 			fi
 
 			# Resolve the canonical absolute path; fail if the file does not exist
-			if ! _loader_module_absolute_path="$(realpath -e "${_loader_module_path}" 2>/dev/null)"; then
-				printf 'LOADER ERROR: Module not found: %s\n' "${_loader_module_path}" >&2
+			if ! module_absolute_path="$(realpath -e "${module_path}" 2>/dev/null)"; then
+				printf 'LOADER ERROR: Module not found: %s\n' "${module_path}" >&2
 				return 1
 			fi
 
 			# Verify it is a regular file (not a directory, device, etc.)
-			if [[ ! -f "${_loader_module_absolute_path}" ]]; then
-				printf 'LOADER ERROR: Module path is not a regular file: %s\n' "${_loader_module_absolute_path}" >&2
+			if [[ ! -f "${module_absolute_path}" ]]; then
+				printf 'LOADER ERROR: Module path is not a regular file: %s\n' "${module_absolute_path}" >&2
 				return 1
 			fi
 
 			# Skip if the module is already loaded
-			if [[ -v _LOADED_MODULES["${_loader_module_absolute_path}"] ]]; then
+			if [[ -v _LOADED_MODULES["${module_absolute_path}"] ]]; then
 				continue
 			fi
 
 			# Register the module before sourcing to prevent circular dependency loops
-			_LOADED_MODULES["${_loader_module_absolute_path}"]=1
+			_LOADED_MODULES["${module_absolute_path}"]=1
 
 			# Source the module; capture and propagate failures
-			_loader_module_source_status=0
+			module_source_status=0
 			# shellcheck disable=SC1090
-			source "${_loader_module_absolute_path}" || {
-				_loader_module_source_status=$?
-				printf 'LOADER ERROR: Failed to source module (exit code %d): %s\n' "${_loader_module_source_status}" "${_loader_module_absolute_path}" >&2
+			source "${module_absolute_path}" || {
+				module_source_status=$?
+				printf 'LOADER ERROR: Failed to source module (exit code %d): %s\n' "${module_source_status}" "${module_absolute_path}" >&2
 				# Deliberately leaving the module registered as loaded to prevent dangerous partial-retry loops
-				return "${_loader_module_source_status}"
+				return "${module_source_status}"
 			}
 		done
 

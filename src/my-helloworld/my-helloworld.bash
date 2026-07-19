@@ -44,7 +44,7 @@ __init || { return 1 2>/dev/null || exit 1; }
 
 readonly _SCRIPT_DESCRIPTION
 
-__print-help() {
+__print-usage() {
 	cat <<EOF
 ${_SCRIPT_INVOKED_BASENAME}:
 ${_SCRIPT_DESCRIPTION}
@@ -81,7 +81,7 @@ __parse-args() (
 
 	# Set default values for arguments
 	# shellcheck disable=SC2030
-	local _SCRIPT_PARAMETER_NAME="World"
+	local __PARAMETER_NAME="World"
 
 
 	local parsed
@@ -102,7 +102,7 @@ __parse-args() (
 	while true; do
 		case "$1" in
 		-h | --help)
-			__print-help
+			__print-usage
 			return 0
 			;;
 		-v | --version)
@@ -110,7 +110,7 @@ __parse-args() (
 			return 0
 			;;
 		-n | --name)
-			_SCRIPT_PARAMETER_NAME="$2"
+			__PARAMETER_NAME="$2"
 			shift 2
 			;;
 		--no-color)

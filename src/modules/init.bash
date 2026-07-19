@@ -22,13 +22,13 @@ fi
 # Locale and IFS hardening
 # Prefer a UTF-8 safe locale when available; otherwise fall back to plain C.
 _init-set-locale() {
-	local _has_c_utf8='false'
-	local _locale_name
+	local has_c_utf8='false'
+	local locale_name
 	if command -v locale >/dev/null 2>&1; then
-		while IFS= read -r _locale_name; do
-			case "${_locale_name}" in
+		while IFS= read -r locale_name; do
+			case "${locale_name}" in
 			C.UTF-8 | C.utf8)
-				_has_c_utf8='true'
+				has_c_utf8='true'
 				break
 				;;
 			esac
@@ -38,7 +38,7 @@ _init-set-locale() {
 	# Override user's locale to ensure consistency.
 	# no need to use `"${LC_ALL:=C.UTF-8}"`` / `"${LC_ALL:=C}"``.
 
-	if [[ "${_has_c_utf8}" == 'true' ]]; then
+	if [[ "${has_c_utf8}" == 'true' ]]; then
 		export LC_ALL=C.UTF-8
 		export LANG=C.UTF-8
 	else

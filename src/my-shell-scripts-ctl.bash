@@ -293,13 +293,13 @@ _script-parse-args() (
     # Dispatch the requested command directly here instead of through a one-use wrapper.
     case "$1" in
     install)
-        _script-install
+        _script-install || return 1
         ;;
     uninstall)
-        _script-uninstall
+        _script-uninstall || return 1
         ;;
     update)
-        _script-update
+        _script-update || return 1
         ;;
     *)
         _echo-critical "Unknown command: '$1'"

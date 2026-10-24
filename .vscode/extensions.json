@@ -7,6 +7,7 @@
         "ms-vscode.makefile-tools",
         "timonwong.shellcheck",
         "bmalehorn.vscode-fish",
-        "mkhl.shfmt"
+        "mkhl.shfmt",
+        "mads-hartmann.bash-ide-vscode"
     ]
 }

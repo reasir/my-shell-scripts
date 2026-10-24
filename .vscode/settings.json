@@ -2,6 +2,8 @@
     "git.autofetch": true,
     "makefile.configureOnOpen": false,
     "cSpell.words": [
+        "akmods",
+        "sysinfo",
         "tcsh"
     ]
 }

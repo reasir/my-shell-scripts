@@ -285,7 +285,7 @@ _init-require-commands() {
 			;;
 		*)
 			if ! command -v "${cmd}" >/dev/null 2>&1; then
-				_echo-error "Required command not found: \'${cmd}\'"
+				_echo-error "Required command not found: '${cmd}'"
 				missing+=("${cmd}")
 			fi
 			;;

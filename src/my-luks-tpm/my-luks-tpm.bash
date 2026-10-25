@@ -7,8 +7,8 @@ A TPM2 keyslot releases its key only while the selected PCRs hold the values
 they had at enrollment time, so the volumes unlock unattended on this machine
 and on this machine only.
 
-TPM enrollment uses a working TPM2 token when available, or asks for an existing
-LUKS passphrase when re-enrolling. No recovery key is created or changed.
+TPM enrollment uses a working TPM2 token when available, or otherwise asks for
+an existing LUKS passphrase. No recovery key is created or changed.
 
 The optional TPM-sealed passphrase utilities ('key-create' and 'key-print') are
 independent of TPM enrollment; that passphrase is not automatically a LUKS key.
@@ -65,8 +65,8 @@ Commands:
                      Exits 0 even if the enrollment is stale (staleness is
                      reported, not an error).
   enroll             Initial enroll. Add a TPM2 keyslot to every target volume
-                     that does not already have one. Refuses if a TPM2 keyslot that
-                     already exists (run 'reenroll' or 'add' instead).
+                     that does not already have one. Refuses if any volume
+                     already has one (run 'reenroll' or 'add' instead).
   reenroll           Remove all TPM2 keyslots and add a current one, in a single
                      atomic '--wipe-slot=tpm2' + enroll call per volume.
   add                Just add a TPM2 keyslot, leaving existing ones in place.
@@ -97,7 +97,7 @@ Examples:
   sudo ${_SCRIPT_INVOKED_BASENAME} status
   sudo ${_SCRIPT_INVOKED_BASENAME} enroll
   sudo ${_SCRIPT_INVOKED_BASENAME} reenroll
-  sudo ${_SCRIPT_INVOKED_BASENAME} add --key-dir /usr/share/luks-tpm
+  sudo ${_SCRIPT_INVOKED_BASENAME} add
   ${_SCRIPT_INVOKED_BASENAME} --help
 
 EOF

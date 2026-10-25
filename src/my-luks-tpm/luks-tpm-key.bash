@@ -22,6 +22,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 fi
 
 # Source the loader
+# shellcheck disable=SC1091
 source "${_MODULES_DIR}/loader.bash" || {
 	printf "CRITICAL ERROR: Failed to source loader module: %s/loader.bash\n" "${_MODULES_DIR}" >&2
 	return 1
@@ -32,8 +33,8 @@ _loader-import-modules \
 	"${_MODULES_DIR}/init.bash" \
 	"${_MODULES_DIR}/flow.bash" \
 	"${_MODULES_DIR}/workspace.bash" \
-	"${_MODULES_DIR}/sysinfo.bash" \
-	|| return 1
+	"${_MODULES_DIR}/sysinfo.bash" ||
+	return 1
 
 _init-require-commands \
 	"cat" \
@@ -46,8 +47,8 @@ _init-require-commands \
 	"tpm2_createprimary" \
 	"tpm2_encryptdecrypt" \
 	"tpm2_load" \
-	"tr" \
-	|| return 1
+	"tr" ||
+	return 1
 
 # -------------------------------------
 # Constants
@@ -137,7 +138,7 @@ key-create() {
 		fi
 		password+="$(LC_ALL=C tr -dc "${_PASSWORD_CHARSET}" < <(head -c 4096 /dev/urandom) || true)"
 	done
-	printf '%s' "${password:0:_PASSWORD_LENGTH}" >| "${_WORKSPACE_DIR}/password.txt" || {
+	printf '%s' "${password:0:_PASSWORD_LENGTH}" >|"${_WORKSPACE_DIR}/password.txt" || {
 		_echo-critical 'Failed to stage the generated passphrase.'
 		return 1
 	}
@@ -156,8 +157,8 @@ key-create() {
 	tpm2_createprimary \
 		--quiet \
 		"${_TPM_PRIMARY_TEMPLATE[@]}" \
-		--key-context="${_WORKSPACE_DIR}/primary.ctx" \
-		|| {
+		--key-context="${_WORKSPACE_DIR}/primary.ctx" ||
+		{
 			_echo-critical 'Failed to derive the TPM primary key.'
 			return 1
 		}
@@ -166,8 +167,8 @@ key-create() {
 		--parent-context="${_WORKSPACE_DIR}/primary.ctx" \
 		--key-algorithm='aes128cfb' \
 		--public="${_WORKSPACE_DIR}/key.pub" \
-		--private="${_WORKSPACE_DIR}/key.priv" \
-		|| {
+		--private="${_WORKSPACE_DIR}/key.priv" ||
+		{
 			_echo-critical 'Failed to create the TPM sealing key.'
 			return 1
 		}
@@ -178,8 +179,8 @@ key-create() {
 	tpm2_createprimary \
 		--quiet \
 		"${_TPM_PRIMARY_TEMPLATE[@]}" \
-		--key-context="${_WORKSPACE_DIR}/primary.ctx" \
-		|| {
+		--key-context="${_WORKSPACE_DIR}/primary.ctx" ||
+		{
 			_echo-critical 'Failed to re-derive the TPM primary key.'
 			return 1
 		}
@@ -188,8 +189,8 @@ key-create() {
 		--parent-context="${_WORKSPACE_DIR}/primary.ctx" \
 		--public="${_WORKSPACE_DIR}/key.pub" \
 		--private="${_WORKSPACE_DIR}/key.priv" \
-		--key-context="${_WORKSPACE_DIR}/key.ctx" \
-		|| {
+		--key-context="${_WORKSPACE_DIR}/key.ctx" ||
+		{
 			_echo-critical 'Failed to load the TPM sealing key.'
 			return 1
 		}
@@ -201,8 +202,8 @@ key-create() {
 		--key-context="${_WORKSPACE_DIR}/key.ctx" \
 		--iv="${_WORKSPACE_DIR}/iv.dat:/dev/null" \
 		--output="${_WORKSPACE_DIR}/password.enc" \
-		-- "${_WORKSPACE_DIR}/password.txt" \
-		|| {
+		-- "${_WORKSPACE_DIR}/password.txt" ||
+		{
 			_echo-critical 'Failed to encrypt the passphrase with the TPM.'
 			return 1
 		}
@@ -214,8 +215,8 @@ key-create() {
 		--key-context="${_WORKSPACE_DIR}/key.ctx" \
 		--iv="${_WORKSPACE_DIR}/iv.dat:/dev/null" \
 		--output="${_WORKSPACE_DIR}/password.check" \
-		-- "${_WORKSPACE_DIR}/password.enc" \
-		|| {
+		-- "${_WORKSPACE_DIR}/password.enc" ||
+		{
 			_echo-critical 'Failed to decrypt the passphrase with the TPM.'
 			return 1
 		}
@@ -235,8 +236,8 @@ key-create() {
 
 	for file in "${_KEY_FILES[@]}"; do
 		install --mode=400 --no-target-directory -- \
-			"${_WORKSPACE_DIR}/${file}" "${key_directory}/${file}" \
-			|| {
+			"${_WORKSPACE_DIR}/${file}" "${key_directory}/${file}" ||
+			{
 				_echo-critical "Failed to install the key file: ${key_directory}/${file}"
 				return 1
 			}
@@ -294,8 +295,8 @@ key-print() {
 	tpm2_createprimary \
 		--quiet \
 		"${_TPM_PRIMARY_TEMPLATE[@]}" \
-		--key-context="${_WORKSPACE_DIR}/primary.ctx" \
-		|| {
+		--key-context="${_WORKSPACE_DIR}/primary.ctx" ||
+		{
 			_echo-critical 'Failed to derive the TPM primary key. Is an owner authorisation value set?'
 			return 1
 		}
@@ -304,8 +305,8 @@ key-print() {
 		--parent-context="${_WORKSPACE_DIR}/primary.ctx" \
 		--public="${key_directory}/key.pub" \
 		--private="${key_directory}/key.priv" \
-		--key-context="${_WORKSPACE_DIR}/key.ctx" \
-		|| {
+		--key-context="${_WORKSPACE_DIR}/key.ctx" ||
+		{
 			_echo-critical 'Failed to load the TPM sealing key. Was it created on this TPM?'
 			return 1
 		}
@@ -317,8 +318,8 @@ key-print() {
 		--key-context="${_WORKSPACE_DIR}/key.ctx" \
 		--iv="${key_directory}/iv.dat:/dev/null" \
 		--output="${_WORKSPACE_DIR}/password.txt" \
-		-- "${key_directory}/password.enc" \
-		|| {
+		-- "${key_directory}/password.enc" ||
+		{
 			_echo-critical 'Failed to decrypt the passphrase with the TPM.'
 			return 1
 		}

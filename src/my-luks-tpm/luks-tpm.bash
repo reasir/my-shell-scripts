@@ -15,6 +15,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 fi
 
 # Source the loader
+# shellcheck disable=SC1091
 source "${_MODULES_DIR}/loader.bash" || {
 	printf "CRITICAL ERROR: Failed to source loader module: %s/loader.bash\n" "${_MODULES_DIR}" >&2
 	return 1
@@ -246,7 +247,7 @@ __luks-tpm-count-keyslots() {
 readonly -f __luks-tpm-count-keyslots
 
 # Test a TPM2 token without activating or modifying a volume.
-# Returns 2 when the token is present but cannot currently unlock the volume.
+# Print `Usable` or `Unusable`. Return status is only success or failure of the check.
 # Usage: __luks-tpm-test-token BACKING_DEVICE TOKEN_ID
 __luks-tpm-test-token() {
 	if [[ $# -ne 2 ]]; then
@@ -256,6 +257,7 @@ __luks-tpm-test-token() {
 
 	local -r backing_device="$1"
 	local -r token_id="$2"
+	local state='Usable'
 
 	if [[ ! "${backing_device}" =~ ${_DEVICE_PATH_REGEX} ||
 		! "${token_id}" =~ ^[0-9]+$ ]]; then
@@ -263,13 +265,14 @@ __luks-tpm-test-token() {
 		return 1
 	fi
 
-	if cryptsetup open --test-passphrase --token-only \
-		"--token-id=${token_id}" "${backing_device}" >/dev/null 2>&1; then
-		return 0
+	# Callers loop over here-strings; keep cryptsetup off that stdin.
+	if ! cryptsetup open --test-passphrase --token-only \
+		"--token-id=${token_id}" "${backing_device}" </dev/null >/dev/null 2>&1; then
+		_echo-warning "TPM2 token ${token_id} on ${backing_device} cannot currently unlock the volume."
+		state='Unusable'
 	fi
 
-	_echo-warning "TPM2 token ${token_id} on ${backing_device} cannot currently unlock the volume."
-	return 2
+	printf '%s\n' "${state}"
 }
 
 readonly -f __luks-tpm-test-token
@@ -383,6 +386,7 @@ __luks-tpm-report-volume() {
 	local pcrs=''
 	local bank=''
 	local report_failed=0
+	local token_state=''
 	local uuid=''
 	local -r uuid_regex='^[0-9a-fA-F-]{36}$'
 
@@ -416,7 +420,8 @@ __luks-tpm-report-volume() {
 			_echo-warning "Token ${token_id} uses PCRs '${pcrs:-none}', expected '${_PCRS}'."
 			report_failed=1
 		fi
-		if __luks-tpm-test-token "${backing_device}" "${token_id}"; then
+		token_state="$(__luks-tpm-test-token "${backing_device}" "${token_id}")" || return 1
+		if [[ "${token_state}" == 'Usable' ]]; then
 			printf '    Unlock test: usable\n'
 		else
 			printf '    Unlock test: not usable\n'
@@ -604,7 +609,7 @@ __luks-tpm-enroll-volume() {
 	local existing_slot_id=''
 	local pcrs=''
 	local bank=''
-	local usable_status=0
+	local token_state=''
 	local before_count=0
 	local expected_count=0
 	local usable_found=0
@@ -629,28 +634,18 @@ __luks-tpm-enroll-volume() {
 	# Use a working token if possible, avoiding an unnecessary password prompt.
 	# With no tokens (initial enroll), cryptenroll asks for a LUKS passphrase.
 	for token_id in "${before_token_ids[@]}"; do
-		if __luks-tpm-test-token "${backing_device}" "${token_id}"; then
+		token_state="$(__luks-tpm-test-token "${backing_device}" "${token_id}")" || return 1
+		if [[ "${token_state}" == 'Usable' ]]; then
 			usable_found=1
-		else
-			usable_status=$?
-			if ((usable_status != 2)); then
-				_echo-error "Could not test TPM2 token ${token_id} on ${backing_device}."
-				return 1
-			fi
-			if ((wipe_existing == 0)); then
-				_echo-error "Cannot add while existing token ${token_id} is stale on ${backing_device}; use reenroll."
-				return 1
-			fi
+		elif ((wipe_existing == 0)); then
+			_echo-error "Cannot add while existing token ${token_id} is stale on ${backing_device}; use reenroll."
+			return 1
 		fi
 	done
 
 	if ((usable_found)); then
 		enrollment_options+=('--unlock-tpm2-device=auto')
 		_echo-info "Using the existing TPM2 enrollment to unlock: ${backing_device}"
-	elif ((wipe_existing == 0 && before_count > 0)); then
-		_echo-error "Cannot add a TPM2 slot while an existing token cannot unlock: ${backing_device}"
-		_echo-error 'Use reenroll to replace it, with a LUKS passphrase ready.'
-		return 1
 	else
 		# Do not redirect stdin or supply an empty passphrase file. cryptenroll
 		# will ask for an existing LUKS passphrase on the controlling terminal.
@@ -691,7 +686,8 @@ __luks-tpm-enroll-volume() {
 			_echo-error "Enrolled token ${token_id} has unexpected PCRs: ${pcrs:-none}"
 			return 1
 		fi
-		if ! __luks-tpm-test-token "${backing_device}" "${token_id}"; then
+		token_state="$(__luks-tpm-test-token "${backing_device}" "${token_id}")" || return 1
+		if [[ "${token_state}" != 'Usable' ]]; then
 			_echo-error "The new TPM2 token failed its verification on: ${backing_device}"
 			return 1
 		fi
@@ -739,6 +735,8 @@ tpm-enroll() {
 	local volume=''
 	local metadata=''
 	local token_rows=''
+	local token_id=''
+	local token_state=''
 	local counts=''
 	local total=''
 	local tpm2_count=''
@@ -788,6 +786,18 @@ tpm-enroll() {
 		if [[ "${mode}" == 'enroll' && -n "${token_rows}" ]]; then
 			_echo-critical "TPM2 enrollment already exists on ${volume}; use add or reenroll instead."
 			return 1
+		fi
+
+		# 'add' needs every existing token to work; find out before any change.
+		if [[ "${mode}" == 'add' ]]; then
+			while IFS=$'\t' read -r token_id _; do
+				[[ -n "${token_id}" ]] || continue
+				token_state="$(__luks-tpm-test-token "${volume}" "${token_id}")" || return 1
+				if [[ "${token_state}" != 'Usable' ]]; then
+					_echo-critical "Existing token ${token_id} is stale on ${volume}; use reenroll instead."
+					return 1
+				fi
+			done <<<"${token_rows}"
 		fi
 	done
 

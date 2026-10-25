@@ -1,0 +1,194 @@
+#!/usr/bin/env bash
+
+# Terminate this script if executed instead of sourcing.
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    printf 'CRITICAL ERROR: This script must be sourced from a file, not executed directly.\n' >&2
+    exit 1
+fi
+
+# Keep format strings as plain data. In particular, do not use $'...' here:
+# the backslashes in yt-dlp metadata regular expressions must survive unchanged.
+__vd-format-selector() {
+    local height="$1"
+    local audio_bitrate="$2"
+
+    printf '%s' \
+        "(bestvideo[height<=${height}][fps<35]+bestaudio[abr<=${audio_bitrate}]) / " \
+        "(bestvideo[height<=${height}]+bestaudio) / " \
+        "(bestvideo[height<=${height}][fps<35][acodec=none]+bestaudio[abr<=${audio_bitrate}]) / " \
+        "(bestvideo[height<=${height}][acodec=none]+bestaudio) / " \
+        "best[height<=${height}][fps<35] / " \
+        "(bestvideo[height<=${height}][acodec=none]+bestaudio[abr<=${audio_bitrate}]) / " \
+        "best[height<=${height}]"
+}
+
+# Add one download job. Each job has its own mode and height so presets can be
+# mixed in a single invocation: --720p URL1 --1080p URL2.
+__vd-add-job() {
+    local url="$1"
+    local single_url
+    local -a urls=()
+
+    if [[ -z "${url}" ]]; then
+        _echo-critical 'URL must not be empty.'
+        return 1
+    fi
+
+    # URL lists can be pasted as one quoted argument. Normalize every kind of
+    # whitespace before splitting so spaces, tabs, and newlines behave alike.
+    if [[ "${url}" =~ [[:space:]] ]]; then
+        read -r -a urls <<<"${url//[[:space:]]/ }"
+    else
+        urls=("${url}")
+    fi
+
+    for single_url in "${urls[@]}"; do
+        __VD_JOB_MODES+=("${__VD_CURRENT_MODE}")
+        __VD_JOB_HEIGHTS+=("${__VD_CURRENT_HEIGHT}")
+        __VD_JOB_URLS+=("${single_url}")
+    done
+}
+
+__vd-append-common-options() {
+    local -n options_ref="$1"
+
+    if [[ "${__VD_PLAYLIST}" == 'true' ]]; then
+        options_ref+=(
+            --yes-playlist
+            --sub-langs 'all,-live_chat'
+            --write-info-json
+            --no-write-comments
+            --write-description
+            --write-playlist-metafiles
+        )
+    else
+        options_ref+=(
+            --no-playlist
+            --sub-langs 'en,ru,ua'
+            --no-write-info-json
+        )
+    fi
+
+    options_ref+=(
+        --js-runtimes node
+        --no-write-subs
+        --no-write-auto-subs
+        --convert-subs srt
+        --embed-subs
+        --embed-chapters
+        --embed-thumbnail
+        --convert-thumbnails jpg
+        --no-write-thumbnail
+        --embed-info-json
+        --embed-metadata
+        --xattrs
+        --mtime
+        --replace-in-metadata 'title' '/+' ', '
+        --replace-in-metadata 'title' '\s+' ' '
+        --replace-in-metadata 'title' '\s+,' ','
+        --replace-in-metadata 'title' '\+' '＋'
+        --replace-in-metadata 'title' '%+,' '％'
+        --replace-in-metadata 'title' '#,' '＃'
+        --console-title
+        --progress
+        --windows-filenames
+        --trim-filenames 200
+        --no-overwrites
+        --remote-components ejs:github
+        --sponsorblock-mark all
+        --use-postprocessor DeArrow:when=pre_process
+        --use-postprocessor ReturnYoutubeDislike:when=pre_process
+        --http-chunk-size 5M
+        --retries infinite
+        --file-access-retries infinite
+        --fragment-retries infinite
+    )
+}
+
+__vd-list-formats() {
+    local -a common_options=()
+    local -a urls=("$@")
+
+    __vd-append-common-options common_options
+
+    # Deliberately bypass output and format-selection options: this operation
+    # must behave exactly like yt-dlp --list-formats for every supplied URL.
+    if ! yt-dlp "${common_options[@]}" --list-formats -- "${urls[@]}"; then
+        _echo-warning 'Failed to list formats.'
+        return 1
+    fi
+}
+
+__vd-download-job() {
+    local mode="$1"
+    local height="$2"
+    local url="$3"
+    local -a common_options=()
+    local -a command_options=()
+    local output_template
+
+    __vd-append-common-options common_options
+
+    if [[ "${__VD_PLAYLIST}" == 'true' ]]; then
+        output_template='%(playlist_uploader)s/%(playlist_title)s/%(playlist_index)s. %(title)s.%(ext)s'
+    elif [[ "${__VD_CREATE_AUTHOR_DIRECTORY}" == 'true' ]]; then
+        output_template='%(uploader)s/%(title).200B.%(ext)s'
+    else
+        output_template='%(title).200B.%(ext)s'
+    fi
+
+    if [[ -n "${__VD_OUTPUT_DIRECTORY}" ]]; then
+        output_template="${__VD_OUTPUT_DIRECTORY%/}/${output_template}"
+    fi
+
+    if [[ "${mode}" == 'audio' ]]; then
+        command_options+=(
+            --format 'bestaudio/best'
+            --extract-audio
+            --audio-format best
+            --output "${output_template}"
+        )
+    else
+        command_options+=(
+            --format "$(__vd-format-selector "${height}" "${__VD_AUDIO_BITRATE}")"
+            --format-sort 'vcodec:av1,vcodec:av01,vcodec:vp9,vcodec:av09'
+            --merge-output-format mkv
+            --output "${output_template}"
+        )
+    fi
+
+    yt-dlp "${common_options[@]}" "${command_options[@]}" -- "${url}"
+}
+
+_main() {
+    local index
+    local -a urls=("$@")
+
+    if [[ "${__VD_ACTION}" == 'formats' ]]; then
+        __vd-list-formats "${urls[@]}" || return 1
+        return 0
+    fi
+
+    if ! mkdir -p -- "${__VD_OUTPUT_DIRECTORY}"; then
+        _echo-error "Failed to create output directory: ${__VD_OUTPUT_DIRECTORY}"
+        return 1
+    fi
+
+    # A separate yt-dlp process per URL permits different presets in one command.
+    # Continue with remaining URLs if one download fails, then report failure.
+    local failed=false
+    for ((index = 0; index < ${#__VD_JOB_URLS[@]}; index++)); do
+        if ! __vd-download-job \
+            "${__VD_JOB_MODES[index]}" \
+            "${__VD_JOB_HEIGHTS[index]}" \
+            "${__VD_JOB_URLS[index]}"; then
+            _echo-warning "Download failed: ${__VD_JOB_URLS[index]}"
+            failed=true
+        fi
+    done
+
+    if [[ "${failed}" == 'true' ]]; then
+        _echo-error 'One or more downloads failed.'
+        return 1
+    fi
+}

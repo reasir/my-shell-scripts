@@ -43,7 +43,7 @@ fi
 # Loader function
 
 # Check if loader function was already defined and define it if it wasn't
-if ! declare -F _loader-import-modules > /dev/null; then
+if ! declare -F _loader-import-modules >/dev/null; then
 	_loader-import-modules() {
 		# Prevent calling the function without parameters
 		if [[ $# -eq 0 ]]; then
@@ -145,7 +145,7 @@ if ! declare -F _loader-import-modules > /dev/null; then
 		return 0
 	}
 
-	if ! declare -F _loader-import-modules > /dev/null; then
+	if ! declare -F _loader-import-modules >/dev/null; then
 		printf "LOADER ERROR: Function \`_loader-import-modules()\` was not created.\n" >&2
 		return 1
 	else

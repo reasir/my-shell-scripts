@@ -7,11 +7,12 @@ A TPM2 keyslot releases its key only while the selected PCRs hold the values
 they had at enrollment time, so the volumes unlock unattended on this machine
 and on this machine only.
 
-Every header modification is authorised with a TPM-sealed passphrase, which this
-script also creates and reads back ('key-create' and 'key-print'); no passphrase
-is ever asked interactively.
+TPM enrollment uses a working TPM2 token when available, or asks for an existing
+LUKS passphrase when re-enrolling. No recovery key is created or changed.
 
-The passphrase itself is encrypted via the device's TPM. The parent key is
+The optional TPM-sealed passphrase utilities ('key-create' and 'key-print') are
+independent of TPM enrollment; that passphrase is not automatically a LUKS key.
+It is encrypted via the device's TPM. The parent key is
 re-derived from the TPM owner seed on every run and is never written to disk,
 so the key material is bound to this machine's TPM.
 "
@@ -31,17 +32,17 @@ __init() {
 		"${_SCRIPT_FILE_DIR}/../modules/flow.bash" \
 		"${_SCRIPT_FILE_DIR}/../modules/workspace.bash" \
 		"${_SCRIPT_FILE_DIR}/luks-tpm-key.bash" \
-		"${_SCRIPT_FILE_DIR}/luks-tpm.bash" \
-		|| return 1
+		"${_SCRIPT_FILE_DIR}/luks-tpm.bash" ||
+		return 1
 	_init-require-commands \
-		"getopt" \
-		|| return 1
-	_init-sanitize-description "_SCRIPT_DESCRIPTION" \
-		|| return 1
-	_init-terminate-if-calling-script-is-sourced \
-		|| return 1
-	_init-check-kernel \
-		|| return 1
+		"getopt" ||
+		return 1
+	_init-sanitize-description "_SCRIPT_DESCRIPTION" ||
+		return 1
+	_init-terminate-if-calling-script-is-sourced ||
+		return 1
+	_init-check-kernel ||
+		return 1
 }
 # shellcheck disable=SC2317
 __init || { return 1 2>/dev/null || exit 1; }
@@ -70,21 +71,24 @@ Commands:
                      atomic '--wipe-slot=tpm2' + enroll call per volume.
   add                Just add a TPM2 keyslot, leaving existing ones in place.
 
-Options:
+Options for key-create and key-print:
   --key-dir DIR      Directory with the key files:
                      'key.pub', 'key.priv', 'iv.dat', 'password.enc'
                      (Default: '${_KEY_DIR_DEFAULT}')
+
+General options:
   --no-color         Disable colored output
   -y, --yes          Answer "yes" to confirmation prompts
   -h, --help         Show this help message and exit
   -v, --version      Show version information and exit
 
 Notes:
-  Must be run as root or with sudo, to reach the TPM device and the LUKS headers.
+  All commands except '--help' and '--version' require root or sudo.
+  Enrollment affects only LUKS volumes backing the running system and active swap.
+  Keep a tested, independent LUKS recovery passphrase before re-enrolling.
   'key-create' does not print the passphrase; read it back with 'key-print'.
-  'key-create' refuses to overwrite existing key material unless confirmed.
-  The key material must already exist before enrolling; create it with
-  '${_SCRIPT_INVOKED_BASENAME} key-create'.
+  'key-create' replaces existing key material only after confirmation.
+  PCR 9 binding requires a boot with the current initramfs; reboot after updates.
 
 Examples:
   sudo ${_SCRIPT_INVOKED_BASENAME} key-create
@@ -118,9 +122,10 @@ __parse-args() (
 	local parsed
 	parsed=$(
 		getopt \
-		--options "$__short_parameters" \
-		--longoptions "$__long_parameters" \
-		--name "${_SCRIPT_INVOKED_BASENAME}" -- "$@") || \
+			--options "$__short_parameters" \
+			--longoptions "$__long_parameters" \
+			--name "${_SCRIPT_INVOKED_BASENAME}" -- "$@"
+	) ||
 		{
 			_echo-critical "Parsing Error"
 			return 1
@@ -176,16 +181,10 @@ __parse-args() (
 		key-print "${__PARAMETER_KEY_DIR}" || return 1
 		;;
 	status)
-		tpm-status "${__PARAMETER_KEY_DIR}" || return 1
+		tpm-status || return 1
 		;;
-	enroll)
-		tpm-enroll "${__PARAMETER_KEY_DIR}" || return 1
-		;;
-	reenroll)
-		tpm-reenroll "${__PARAMETER_KEY_DIR}" || return 1
-		;;
-	add)
-		tpm-add "${__PARAMETER_KEY_DIR}" || return 1
+	enroll | reenroll | add)
+		tpm-enroll "$1" || return 1
 		;;
 	*)
 		_echo-critical "Unknown command: '$1'"

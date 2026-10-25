@@ -174,10 +174,50 @@ _main() {
         return 1
     fi
 
+    local group
+    local quality
+    local total_videos="${#__VD_JOB_URLS[@]}"
+    local -a groups=()
+    local -A group_counts=()
+    local -A group_positions=()
+
+    for ((index = 0; index < total_videos; index++)); do
+        group="${__VD_JOB_MODES[index]}:${__VD_JOB_HEIGHTS[index]}"
+        if [[ -z "${group_counts[${group}]+set}" ]]; then
+            groups+=("${group}")
+            group_counts["${group}"]=0
+        fi
+        group_counts["${group}"]=$((group_counts[${group}] + 1))
+    done
+
+    for group in "${groups[@]}"; do
+        if [[ "${group}" == audio:* ]]; then
+            quality='audio'
+        else
+            quality="${group#*:}p"
+        fi
+        _echo-info "To download in \"${quality}\" quality group: ${group_counts[${group}]}."
+    done
+    _echo-info "To download total: ${total_videos}."
+
     # A separate yt-dlp process per URL permits different presets in one command.
     # Continue with remaining URLs if one download fails, then report failure.
     local failed=false
-    for ((index = 0; index < ${#__VD_JOB_URLS[@]}; index++)); do
+    for ((index = 0; index < total_videos; index++)); do
+        group="${__VD_JOB_MODES[index]}:${__VD_JOB_HEIGHTS[index]}"
+        group_positions["${group}"]=$((${group_positions[${group}]:-0} + 1))
+        if [[ "${group}" == audio:* ]]; then
+            quality='audio'
+        else
+            quality="${group#*:}p"
+        fi
+
+        printf '\n'
+        if ((group_counts[${group}] > 1)); then
+            _echo-info "Downloading $((index + 1)) of ${total_videos} videos (${group_positions[${group}]} of ${group_counts[${group}]} in \"${quality}\" group)"
+        else
+            _echo-info "Downloading $((index + 1)) of ${total_videos} videos"
+        fi
         if ! __vd-download-job \
             "${__VD_JOB_MODES[index]}" \
             "${__VD_JOB_HEIGHTS[index]}" \

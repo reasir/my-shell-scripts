@@ -90,6 +90,7 @@ EOF
 __parse-args() (
     _init-set-execution-flags
     _init-set-locale
+    trap 'exit 130' INT
 
     # GNU getopt's leading '-' returns non-options in place instead of moving
     # them after all options. This is required for per-URL preset selection.

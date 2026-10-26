@@ -228,6 +228,7 @@ _main() {
     done
 
     if [[ "${failed}" == 'true' ]]; then
+        printf '\n'
         _echo-error 'One or more downloads failed.'
         return 1
     fi

@@ -201,8 +201,11 @@ _main() {
     _echo-info "To download total: ${total_videos}."
 
     # A separate yt-dlp process per URL permits different presets in one command.
-    # Continue with remaining URLs if one download fails, then report failure.
-    local failed=false
+    # Stop on the first failed download unless --continue-on-error is active.
+    local url
+    local -a failed_urls=()
+    local -a not_downloaded_urls=()
+
     for ((index = 0; index < total_videos; index++)); do
         group="${__VD_JOB_MODES[index]}:${__VD_JOB_HEIGHTS[index]}"
         group_positions["${group}"]=$((${group_positions[${group}]:-0} + 1))
@@ -223,13 +226,27 @@ _main() {
             "${__VD_JOB_HEIGHTS[index]}" \
             "${__VD_JOB_URLS[index]}"; then
             _echo-warning "Download failed: ${__VD_JOB_URLS[index]}"
-            failed=true
+            failed_urls+=("${__VD_JOB_URLS[index]}")
+            if [[ "${__VD_CONTINUE_ON_ERROR}" != 'true' ]]; then
+                not_downloaded_urls=("${__VD_JOB_URLS[@]:index+1}")
+                break
+            fi
         fi
     done
 
-    if [[ "${failed}" == 'true' ]]; then
+    if ((${#failed_urls[@]} > 0)); then
         printf '\n'
         _echo-error 'One or more downloads failed.'
+        _echo-error 'Failed to download:'
+        for url in "${failed_urls[@]}"; do
+            printf '  %s\n' "${url}" >&2
+        done
+        if ((${#not_downloaded_urls[@]} > 0)); then
+            _echo-warning 'Not downloaded:'
+            for url in "${not_downloaded_urls[@]}"; do
+                printf '  %s\n' "${url}" >&2
+            done
+        fi
         return 1
     fi
 }

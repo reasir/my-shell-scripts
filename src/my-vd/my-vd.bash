@@ -54,6 +54,7 @@ Options:
   --no-create-author-directory    Put downloads directly in the output directory
   --audio                         Download only the audio track for following URLs
   --playlist                      Download playlists with playlist metadata files
+  --continue-on-error             Continue with remaining URLs when a download fails
   --formats                       List available formats instead of downloading
   --144p                          Select 144p for following URLs
   --240p                          Select 240p for following URLs
@@ -95,7 +96,7 @@ __parse-args() (
     # GNU getopt's leading '-' returns non-options in place instead of moving
     # them after all options. This is required for per-URL preset selection.
     local -r __short_parameters='-hvd:'
-    local -r __long_parameters='help,version,no-color,directory:,create-author-directory,no-create-author-directory,audio,playlist,formats,144p,240p,360p,480p,720p,1080p'
+    local -r __long_parameters='help,version,no-color,directory:,create-author-directory,no-create-author-directory,audio,playlist,continue-on-error,formats,144p,240p,360p,480p,720p,1080p'
     local parsed
 
     # These arrays deliberately live in this subshell. A job snapshot is needed
@@ -110,6 +111,7 @@ __parse-args() (
     local __VD_ACTION='download'
     local __VD_AUDIO_BITRATE='32'
     local __VD_PLAYLIST='false'
+    local __VD_CONTINUE_ON_ERROR='false'
 
     parsed=$(
         getopt \
@@ -151,6 +153,10 @@ __parse-args() (
             ;;
         --playlist)
             __VD_PLAYLIST='true'
+            shift
+            ;;
+        --continue-on-error)
+            __VD_CONTINUE_ON_ERROR='true'
             shift
             ;;
         --formats)

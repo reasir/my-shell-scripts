@@ -20,5 +20,6 @@ Don't use emojis in text input prompts, description, comments, etc.
 ## Agent behaviour
 
 When agent thinks that their job is finished,
-ask user to commit the changes and merge current branch with `main`
-(if on the other branch).
+it should consider committing the changes and
+merging the current branch with `main`,
+but first - ask user's permission.

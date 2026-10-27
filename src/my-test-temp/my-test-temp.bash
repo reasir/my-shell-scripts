@@ -18,15 +18,15 @@ __init() {
 		"${_SCRIPT_FILE_DIR}/../modules/init.bash" \
 		"${_SCRIPT_FILE_DIR}/../modules/media.bash" \
 		"${_SCRIPT_FILE_DIR}/../modules/sysinfo.bash" \
-		"${_SCRIPT_FILE_DIR}/../modules/workspace.bash" \
-		|| return 1
+		"${_SCRIPT_FILE_DIR}/../modules/workspace.bash" ||
+		return 1
 	_init-require-commands \
-		"getopt" \
-		|| return 1
-	_init-sanitize-description "_SCRIPT_DESCRIPTION" \
-		|| return 1
-	_init-terminate-if-calling-script-is-sourced \
-		|| return 1
+		"getopt" ||
+		return 1
+	_init-sanitize-description "_SCRIPT_DESCRIPTION" ||
+		return 1
+	_init-terminate-if-calling-script-is-sourced ||
+		return 1
 }
 # shellcheck disable=SC2317
 __init || { return 1 2>/dev/null || exit 1; }
@@ -61,9 +61,10 @@ __parse-args() (
 	local parsed
 	parsed=$(
 		getopt \
-		--options "$__short_parameters" \
-		--longoptions "$__long_parameters" \
-		--name "${_SCRIPT_INVOKED_BASENAME}" -- "$@") || \
+			--options "$__short_parameters" \
+			--longoptions "$__long_parameters" \
+			--name "${_SCRIPT_INVOKED_BASENAME}" -- "$@"
+	) ||
 		{
 			_echo-critical "Parsing Error"
 			return 1
@@ -105,11 +106,11 @@ _main() {
 	# local hostname=$(_sysinfo-os-name)
 	# _echo-info ${hostname}
 
-	echo "Local time:" $(_sysinfo_current_time_local)
-	echo "UTC time:" $(_sysinfo_current_time_utc)
-	echo "OS install time:" $(_sysinfo_os_install_date)
-	echo "Initramfs time:" $(_sysinfo_latest_initramfs_date)
-	echo "Kernel build date:" $(_sysinfo_kernel_build_date)
+	echo "Local time: $(_sysinfo_current_time_local)"
+	echo "UTC time: $(_sysinfo_current_time_utc)"
+	echo "OS install time: $(_sysinfo_os_install_date)"
+	echo "Initramfs time: $(_sysinfo_latest_initramfs_date)"
+	echo "Kernel build date: $(_sysinfo_kernel_build_date)"
 
 }
 

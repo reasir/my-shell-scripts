@@ -26,12 +26,12 @@ readonly _SCRIPT_FILE_DIR
 
 # shellcheck disable=SC1091
 source "${_SCRIPT_FILE_DIR}/../modules/loader.bash" || {
-	printf 'CRITICAL ERROR: Failed to source loader module: %s/../modules/loader.bash\n' "${_SCRIPT_FILE_DIR}" >&2
-	exit 1
+    printf 'CRITICAL ERROR: Failed to source loader module: %s/../modules/loader.bash\n' "${_SCRIPT_FILE_DIR}" >&2
+    exit 1
 }
 
 __init() {
-	_loader-import-modules \
+    _loader-import-modules \
         "${_SCRIPT_FILE_DIR}/../modules/init.bash" \
         "${_SCRIPT_FILE_DIR}/../modules/flow.bash" \
         "${_SCRIPT_FILE_DIR}/../modules/workspace.bash" \

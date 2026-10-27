@@ -11,66 +11,66 @@ readonly TEST_DIR
 trap 'rm -rf -- "${TEST_DIR}"' EXIT
 
 command -v python3 >/dev/null 2>&1 || {
-	printf 'FAIL: python3 is required for interactive PTY tests.\n' >&2
-	exit 1
+    printf 'FAIL: python3 is required for interactive PTY tests.\n' >&2
+    exit 1
 }
 
 fail() {
-	printf 'FAIL: %s\n' "$*" >&2
-	exit 1
+    printf 'FAIL: %s\n' "$*" >&2
+    exit 1
 }
 
 assert_tag() {
-	local file="$1"
-	local expected="$2"
-	local tags
+    local file="$1"
+    local expected="$2"
+    local tags
 
-	tags="$(metaflac --no-utf8-convert --export-tags-to=- "${file}")"
-	grep -Fx -- "${expected}" <<<"${tags}" >/dev/null || fail "Missing '${expected}' in ${file}"
+    tags="$(metaflac --no-utf8-convert --export-tags-to=- "${file}")"
+    grep -Fx -- "${expected}" <<<"${tags}" >/dev/null || fail "Missing '${expected}' in ${file}"
 }
 
 assert_no_tag() {
-	local file="$1"
-	local name="$2"
-	local tags
+    local file="$1"
+    local name="$2"
+    local tags
 
-	tags="$(metaflac --no-utf8-convert --export-tags-to=- "${file}")"
-	if grep -Ei "^${name}=" <<<"${tags}" >/dev/null; then
-		fail "Unexpected ${name} tag in ${file}"
-	fi
+    tags="$(metaflac --no-utf8-convert --export-tags-to=- "${file}")"
+    if grep -Ei "^${name}=" <<<"${tags}" >/dev/null; then
+        fail "Unexpected ${name} tag in ${file}"
+    fi
 }
 
 make_flac() {
-	local file="$1"
-	local add_id3="${2:-false}"
+    local file="$1"
+    local add_id3="${2:-false}"
 
-	ffmpeg -nostdin -v error -y -f lavfi -i anullsrc=r=8000:cl=mono -t 0.05 "${file}"
-	metaflac \
-		--import-picture-from="${TEST_DIR}/cover.png" \
-		--set-tag='TITLE=Keep me' \
-		--set-tag='LYRICS=Keep these lyrics' \
-		--set-tag='CUSTOM=Keep custom value' \
-		--set-tag='DATE=2020-01-01' \
-		--set-tag='DATE=1999-05-06' \
-		--set-tag='DATE=2024-01-01T12:00:00' \
-		--set-tag='LENGTH=12345' \
-		--set-tag='REPLAYGAIN_TRACK_GAIN=-1.0 dB' \
-		--set-tag='REPLAYGAIN_TRACK_PEAK=0.9' \
-		--set-tag='REPLAYGAIN_ALBUM_GAIN=-2.0 dB' \
-		--set-tag='REPLAYGAIN_ALBUM_PEAK=0.8' \
-		--set-tag='REPLAYGAIN_REFERENCE_LOUDNESS=89 dB' \
-		"${file}"
+    ffmpeg -nostdin -v error -y -f lavfi -i anullsrc=r=8000:cl=mono -t 0.05 "${file}"
+    metaflac \
+        --import-picture-from="${TEST_DIR}/cover.png" \
+        --set-tag='TITLE=Keep me' \
+        --set-tag='LYRICS=Keep these lyrics' \
+        --set-tag='CUSTOM=Keep custom value' \
+        --set-tag='DATE=2020-01-01' \
+        --set-tag='DATE=1999-05-06' \
+        --set-tag='DATE=2024-01-01T12:00:00' \
+        --set-tag='LENGTH=12345' \
+        --set-tag='REPLAYGAIN_TRACK_GAIN=-1.0 dB' \
+        --set-tag='REPLAYGAIN_TRACK_PEAK=0.9' \
+        --set-tag='REPLAYGAIN_ALBUM_GAIN=-2.0 dB' \
+        --set-tag='REPLAYGAIN_ALBUM_PEAK=0.8' \
+        --set-tag='REPLAYGAIN_REFERENCE_LOUDNESS=89 dB' \
+        "${file}"
 
-	if [[ "${add_id3}" == 'true' ]]; then
-		id3v2 -t 'ID3 title' "${file}" >/dev/null
-	fi
+    if [[ "${add_id3}" == 'true' ]]; then
+        id3v2 -t 'ID3 title' "${file}" >/dev/null
+    fi
 }
 
 run_interactive() {
-	local answers="$1"
-	shift
+    local answers="$1"
+    shift
 
-	TEST_ANSWERS="${answers}" python3 - "$@" <<'PY'
+    TEST_ANSWERS="${answers}" python3 - "$@" <<'PY'
 import os
 import select
 import sys
@@ -114,22 +114,22 @@ PY
 }
 
 check_repaired_file() {
-	local file="$1"
-	local tag
+    local file="$1"
+    local tag
 
-	[[ -f "${file}" ]] || fail "Missing repaired file: ${file}"
-	for tag in REPLAYGAIN_TRACK_GAIN REPLAYGAIN_TRACK_PEAK REPLAYGAIN_ALBUM_GAIN REPLAYGAIN_ALBUM_PEAK LENGTH; do
-		assert_no_tag "${file}" "${tag}"
-	done
-	assert_tag "${file}" 'TITLE=Keep me'
-	assert_tag "${file}" 'LYRICS=Keep these lyrics'
-	assert_tag "${file}" 'CUSTOM=Keep custom value'
-	assert_tag "${file}" 'REPLAYGAIN_REFERENCE_LOUDNESS=89 dB'
-	assert_tag "${file}" 'DATE=2020'
-	assert_tag "${file}" 'DATE=1999-05-06'
-	assert_tag "${file}" 'DATE=2024-01-01T12:00:00'
-	id3v2 --list "${file}" 2>&1 | grep -F ': No ID3 tag' >/dev/null || fail "ID3 remains in ${file}"
-	flac --silent --test "${file}" || fail "Audio validation failed: ${file}"
+    [[ -f "${file}" ]] || fail "Missing repaired file: ${file}"
+    for tag in REPLAYGAIN_TRACK_GAIN REPLAYGAIN_TRACK_PEAK REPLAYGAIN_ALBUM_GAIN REPLAYGAIN_ALBUM_PEAK LENGTH; do
+        assert_no_tag "${file}" "${tag}"
+    done
+    assert_tag "${file}" 'TITLE=Keep me'
+    assert_tag "${file}" 'LYRICS=Keep these lyrics'
+    assert_tag "${file}" 'CUSTOM=Keep custom value'
+    assert_tag "${file}" 'REPLAYGAIN_REFERENCE_LOUDNESS=89 dB'
+    assert_tag "${file}" 'DATE=2020'
+    assert_tag "${file}" 'DATE=1999-05-06'
+    assert_tag "${file}" 'DATE=2024-01-01T12:00:00'
+    id3v2 --list "${file}" 2>&1 | grep -F ': No ID3 tag' >/dev/null || fail "ID3 remains in ${file}"
+    flac --silent --test "${file}" || fail "Audio validation failed: ${file}"
 }
 
 mkdir -p "${TEST_DIR}/full" "${TEST_DIR}/scope/Sub" "${TEST_DIR}/collision"

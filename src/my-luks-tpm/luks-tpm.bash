@@ -632,14 +632,11 @@ __luks-tpm-enroll-volume() {
 	before_count="${#before_token_ids[@]}"
 
 	# Use a working token if possible, avoiding an unnecessary password prompt.
-	# With no tokens (initial enroll), cryptenroll asks for a LUKS passphrase.
+	# Otherwise, cryptenroll asks for a LUKS passphrase.
 	for token_id in "${before_token_ids[@]}"; do
 		token_state="$(__luks-tpm-test-token "${backing_device}" "${token_id}")" || return 1
 		if [[ "${token_state}" == 'Usable' ]]; then
 			usable_found=1
-		elif ((wipe_existing == 0)); then
-			_echo-error "Cannot add while existing token ${token_id} is stale on ${backing_device}; use reenroll."
-			return 1
 		fi
 	done
 
@@ -735,8 +732,6 @@ tpm-enroll() {
 	local volume=''
 	local metadata=''
 	local token_rows=''
-	local token_id=''
-	local token_state=''
 	local counts=''
 	local total=''
 	local tpm2_count=''
@@ -786,18 +781,6 @@ tpm-enroll() {
 		if [[ "${mode}" == 'enroll' && -n "${token_rows}" ]]; then
 			_echo-critical "TPM2 enrollment already exists on ${volume}; use add or reenroll instead."
 			return 1
-		fi
-
-		# 'add' needs every existing token to work; find out before any change.
-		if [[ "${mode}" == 'add' ]]; then
-			while IFS=$'\t' read -r token_id _; do
-				[[ -n "${token_id}" ]] || continue
-				token_state="$(__luks-tpm-test-token "${volume}" "${token_id}")" || return 1
-				if [[ "${token_state}" != 'Usable' ]]; then
-					_echo-critical "Existing token ${token_id} is stale on ${volume}; use reenroll instead."
-					return 1
-				fi
-			done <<<"${token_rows}"
 		fi
 	done
 

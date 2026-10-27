@@ -12,3 +12,7 @@ Validate output with the regular expressions.
 
 Prior exiting function with non-zero return status,
 write a message with `_echo-warning()`, or `_echo-error()`
+
+## Style
+
+Don't use emojis in text input prompts, description, comments, etc.

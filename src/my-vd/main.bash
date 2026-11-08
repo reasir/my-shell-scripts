@@ -137,7 +137,9 @@ __vd-download-job() {
         output_template='%(title).200B.%(ext)s'
     fi
 
-    if [[ -n "${__VD_OUTPUT_DIRECTORY}" ]]; then
+    if [[ "${__VD_OUTPUT_DIRECTORY%/}" == '.' ]]; then
+        output_template="${PWD}/${output_template}"
+    elif [[ -n "${__VD_OUTPUT_DIRECTORY}" ]]; then
         output_template="${__VD_OUTPUT_DIRECTORY%/}/${output_template}"
     fi
 

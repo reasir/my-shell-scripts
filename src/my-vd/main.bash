@@ -217,9 +217,9 @@ _main() {
 
         printf '\n'
         if ((group_counts[${group}] > 1)); then
-            _echo-info "Downloading $((index + 1)) of ${total_videos} videos (${group_positions[${group}]} of ${group_counts[${group}]} in \"${quality}\" group)"
+            _echo-info "Downloading $((index + 1))/${total_videos} (${group_positions[${group}]}/${group_counts[${group}]} in \"${quality}\" group)"
         else
-            _echo-info "Downloading $((index + 1)) of ${total_videos} videos"
+            _echo-info "Downloading $((index + 1))/${total_videos}"
         fi
         if ! __vd-download-job \
             "${__VD_JOB_MODES[index]}" \

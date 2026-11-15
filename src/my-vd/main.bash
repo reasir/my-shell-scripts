@@ -218,7 +218,9 @@ _main() {
         fi
 
         printf '\n'
-        if ((group_counts[${group}] > 1)); then
+        if ((${#groups[@]} == 1)); then
+            _echo-info "Downloading $((index + 1))/${total_videos} (in \"${quality}\" group)"
+        elif ((group_counts[${group}] > 1)); then
             _echo-info "Downloading $((index + 1))/${total_videos} (${group_positions[${group}]}/${group_counts[${group}]} in \"${quality}\" group)"
         else
             _echo-info "Downloading $((index + 1))/${total_videos}"

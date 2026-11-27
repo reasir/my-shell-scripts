@@ -12,6 +12,11 @@ __vd-format-selector() {
     local height="$1"
     local audio_bitrate="$2"
 
+    if [[ "${height}" == 'highest' ]]; then
+        printf '%s' 'bestvideo+bestaudio/best'
+        return 0
+    fi
+
     printf '%s' \
         "(bestvideo[height<=${height}][fps<35]+bestaudio[abr<=${audio_bitrate}]) / " \
         "(bestvideo[height<=${height}]+bestaudio) / " \
@@ -20,6 +25,31 @@ __vd-format-selector() {
         "best[height<=${height}][fps<35] / " \
         "(bestvideo[height<=${height}][acodec=none]+bestaudio[abr<=${audio_bitrate}]) / " \
         "best[height<=${height}]"
+}
+
+__vd-quality-label() {
+    local group="$1"
+    local height="${group#*:}"
+
+    if [[ "${group}" == audio:* ]]; then
+        printf '%s' 'audio'
+        return 0
+    fi
+
+    case "${height}" in
+    1440)
+        printf '%s' '2k'
+        ;;
+    2160)
+        printf '%s' '4k'
+        ;;
+    highest)
+        printf '%s' 'highest'
+        ;;
+    *)
+        printf '%sp' "${height}"
+        ;;
+    esac
 }
 
 # Add one download job. Each job has its own mode and height so presets can be
@@ -197,11 +227,7 @@ _main() {
     done
 
     for group in "${groups[@]}"; do
-        if [[ "${group}" == audio:* ]]; then
-            quality='audio'
-        else
-            quality="${group#*:}p"
-        fi
+        quality="$(__vd-quality-label "${group}")"
         _echo-info "To download in \"${quality}\" quality group: ${group_counts[${group}]}."
     done
     _echo-info "To download total: ${total_videos}."
@@ -215,11 +241,7 @@ _main() {
     for ((index = 0; index < total_videos; index++)); do
         group="${__VD_JOB_MODES[index]}:${__VD_JOB_HEIGHTS[index]}"
         group_positions["${group}"]=$((${group_positions[${group}]:-0} + 1))
-        if [[ "${group}" == audio:* ]]; then
-            quality='audio'
-        else
-            quality="${group#*:}p"
-        fi
+        quality="$(__vd-quality-label "${group}")"
 
         printf '\n'
         if ((${#groups[@]} == 1)); then

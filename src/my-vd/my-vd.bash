@@ -48,7 +48,7 @@ ${_SCRIPT_DESCRIPTION}
 
 Usage:
   ${_SCRIPT_INVOKED_BASENAME} [OPTIONS] URL [URL ...]
-  ${_SCRIPT_INVOKED_BASENAME} [OPTIONS] --144p|--240p|--360p|--480p|--720p|--1080p URL [URL ...]
+  ${_SCRIPT_INVOKED_BASENAME} [OPTIONS] --144p|--240p|--360p|--480p|--720p|--1080p|--2k|--4k|--highest URL [URL ...]
 
 Options:
   -d, --directory DIRECTORY       Save downloads in DIRECTORY
@@ -68,6 +68,9 @@ Options:
   --480p                          Select 480p for following URLs
   --720p                          Select 720p for following URLs
   --1080p                         Select 1080p for following URLs (Default)
+  --2k                            Select 2K (1440p) for following URLs
+  --4k                            Select 4K (2160p) for following URLs
+  --highest                       Select highest possible quality for following URLs
 
   --no-color                      Disable colored output
   -h, --help                      Show this help message and exit
@@ -103,7 +106,7 @@ __parse-args() (
     # GNU getopt's leading '-' returns non-options in place instead of moving
     # them after all options. This is required for per-URL preset selection.
     local -r __short_parameters='-hvd:'
-    local -r __long_parameters='help,version,no-color,directory:,cookies:,no-cookies,create-author-directory,no-create-author-directory,audio,playlist,continue-on-error,formats,144p,240p,360p,480p,720p,1080p'
+    local -r __long_parameters='help,version,no-color,directory:,cookies:,no-cookies,create-author-directory,no-create-author-directory,audio,playlist,continue-on-error,formats,144p,240p,360p,480p,720p,1080p,2k,4k,highest'
     local parsed
 
     # These arrays deliberately live in this subshell. A job snapshot is needed
@@ -190,6 +193,21 @@ __parse-args() (
             __VD_CURRENT_MODE='video'
             __VD_CURRENT_HEIGHT="${1#--}"
             __VD_CURRENT_HEIGHT="${__VD_CURRENT_HEIGHT%p}"
+            shift
+            ;;
+        --2k)
+            __VD_CURRENT_MODE='video'
+            __VD_CURRENT_HEIGHT='1440'
+            shift
+            ;;
+        --4k)
+            __VD_CURRENT_MODE='video'
+            __VD_CURRENT_HEIGHT='2160'
+            shift
+            ;;
+        --highest)
+            __VD_CURRENT_MODE='video'
+            __VD_CURRENT_HEIGHT='highest'
             shift
             ;;
         --no-color)

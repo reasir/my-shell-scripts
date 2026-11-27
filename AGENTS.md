@@ -32,3 +32,5 @@ When agent thinks that their job is finished,
 it should consider committing the changes and
 merging the current branch with `main`,
 but first - ask user's permission.
+
+Never add `Co-authored-by: Copilot` trailers to git commit messages.

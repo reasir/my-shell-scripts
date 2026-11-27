@@ -8,6 +8,9 @@ The default video preset is 1080p.
 __VD_DEFAULT_OUTPUT_DIRECTORY="${XDG_VIDEOS_DIR:-${HOME}/Videos}/YouTube"
 readonly __VD_DEFAULT_OUTPUT_DIRECTORY
 
+__VD_DEFAULT_COOKIES_FILE="${HOME}/.local/share/yt-dlp/cookies/cookies.txt"
+readonly __VD_DEFAULT_COOKIES_FILE
+
 _SCRIPT_FILE_DIR=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
 readonly _SCRIPT_FILE_DIR
 
@@ -50,6 +53,8 @@ Usage:
 Options:
   -d, --directory DIRECTORY       Save downloads in DIRECTORY
                                   (Default: '${__VD_DEFAULT_OUTPUT_DIRECTORY}')
+  --cookies FILE                  Read cookies from FILE
+                                  (Default: '${__VD_DEFAULT_COOKIES_FILE}')
   --create-author-directory       Create an author/channel subdirectory (Default)
   --no-create-author-directory    Put downloads directly in the output directory
   --audio                         Download only the audio track for following URLs
@@ -74,7 +79,7 @@ Notes:
   --playlist applies to the complete invocation and uses playlist-specific
   metadata options and an indexed playlist output template.
   Each URL argument may instead be a quoted, whitespace-separated URL list.
-  Cookies are read from '${HOME}/Downloads/cookies2.txt'.
+  Cookies are read from --cookies FILE, or '${__VD_DEFAULT_COOKIES_FILE}' if not specified.
   Audio downloads keep the source audio codec where possible.
 
 Examples:
@@ -96,7 +101,7 @@ __parse-args() (
     # GNU getopt's leading '-' returns non-options in place instead of moving
     # them after all options. This is required for per-URL preset selection.
     local -r __short_parameters='-hvd:'
-    local -r __long_parameters='help,version,no-color,directory:,create-author-directory,no-create-author-directory,audio,playlist,continue-on-error,formats,144p,240p,360p,480p,720p,1080p'
+    local -r __long_parameters='help,version,no-color,directory:,cookies:,create-author-directory,no-create-author-directory,audio,playlist,continue-on-error,formats,144p,240p,360p,480p,720p,1080p'
     local parsed
 
     # These arrays deliberately live in this subshell. A job snapshot is needed
@@ -108,6 +113,7 @@ __parse-args() (
     local __VD_CURRENT_HEIGHT='1080'
     local __VD_CREATE_AUTHOR_DIRECTORY='true'
     local __VD_OUTPUT_DIRECTORY="${__VD_DEFAULT_OUTPUT_DIRECTORY}"
+    local __VD_COOKIES_FILE=''
     local __VD_ACTION='download'
     local __VD_AUDIO_BITRATE='32'
     local __VD_PLAYLIST='false'
@@ -137,6 +143,14 @@ __parse-args() (
             ;;
         -d | --directory)
             __VD_OUTPUT_DIRECTORY="$2"
+            shift 2
+            ;;
+        --cookies)
+            __VD_COOKIES_FILE="$2"
+            if [[ -z "${__VD_COOKIES_FILE}" ]]; then
+                _echo-critical 'Cookies file must not be empty.'
+                return 1
+            fi
             shift 2
             ;;
         --create-author-directory)
@@ -193,6 +207,15 @@ __parse-args() (
 
     if [[ -e "${__VD_OUTPUT_DIRECTORY}" && ! -d "${__VD_OUTPUT_DIRECTORY}" ]]; then
         _echo-critical "Output path is not a directory: ${__VD_OUTPUT_DIRECTORY}"
+        return 1
+    fi
+
+    if [[ -z "${__VD_COOKIES_FILE}" ]]; then
+        __VD_COOKIES_FILE="${__VD_DEFAULT_COOKIES_FILE}"
+    fi
+
+    if [[ ! -f "${__VD_COOKIES_FILE}" || ! -r "${__VD_COOKIES_FILE}" ]]; then
+        _echo-critical "Cookies file not found or not readable: ${__VD_COOKIES_FILE}"
         return 1
     fi
 

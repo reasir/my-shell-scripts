@@ -70,6 +70,7 @@ __vd-append-common-options() {
     fi
 
     options_ref+=(
+        --cookies "${__VD_COOKIES_FILE}"
         --js-runtimes node
         --no-write-subs
         --no-write-auto-subs

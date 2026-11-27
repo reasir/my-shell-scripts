@@ -17,6 +17,16 @@ __vd-format-selector() {
         return 0
     fi
 
+    if ((height >= 1080)); then
+        printf '%s' \
+            "(bestvideo[height<=${height}]+bestaudio[abr<=${audio_bitrate}]) / " \
+            "(bestvideo[height<=${height}]+bestaudio) / " \
+            "(bestvideo[height<=${height}][acodec=none]+bestaudio[abr<=${audio_bitrate}]) / " \
+            "(bestvideo[height<=${height}][acodec=none]+bestaudio) / " \
+            "best[height<=${height}]"
+        return 0
+    fi
+
     printf '%s' \
         "(bestvideo[height<=${height}][fps<35]+bestaudio[abr<=${audio_bitrate}]) / " \
         "(bestvideo[height<=${height}]+bestaudio) / " \

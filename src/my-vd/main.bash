@@ -69,8 +69,11 @@ __vd-append-common-options() {
         )
     fi
 
+    if [[ "${__VD_USE_COOKIES}" == 'true' ]]; then
+        options_ref+=(--cookies "${__VD_COOKIES_FILE}")
+    fi
+
     options_ref+=(
-        --cookies "${__VD_COOKIES_FILE}"
         --js-runtimes node
         --no-write-subs
         --no-write-auto-subs

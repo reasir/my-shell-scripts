@@ -55,6 +55,7 @@ Options:
                                   (Default: '${__VD_DEFAULT_OUTPUT_DIRECTORY}')
   --cookies FILE                  Read cookies from FILE
                                   (Default: '${__VD_DEFAULT_COOKIES_FILE}')
+  --no-cookies                    Run yt-dlp without cookies
   --create-author-directory       Create an author/channel subdirectory (Default)
   --no-create-author-directory    Put downloads directly in the output directory
   --audio                         Download only the audio track for following URLs
@@ -79,7 +80,8 @@ Notes:
   --playlist applies to the complete invocation and uses playlist-specific
   metadata options and an indexed playlist output template.
   Each URL argument may instead be a quoted, whitespace-separated URL list.
-  Cookies are read from --cookies FILE, or '${__VD_DEFAULT_COOKIES_FILE}' if not specified.
+  Cookies are read from --cookies FILE, or '${__VD_DEFAULT_COOKIES_FILE}' if not specified,
+  unless --no-cookies is used.
   Audio downloads keep the source audio codec where possible.
 
 Examples:
@@ -101,7 +103,7 @@ __parse-args() (
     # GNU getopt's leading '-' returns non-options in place instead of moving
     # them after all options. This is required for per-URL preset selection.
     local -r __short_parameters='-hvd:'
-    local -r __long_parameters='help,version,no-color,directory:,cookies:,create-author-directory,no-create-author-directory,audio,playlist,continue-on-error,formats,144p,240p,360p,480p,720p,1080p'
+    local -r __long_parameters='help,version,no-color,directory:,cookies:,no-cookies,create-author-directory,no-create-author-directory,audio,playlist,continue-on-error,formats,144p,240p,360p,480p,720p,1080p'
     local parsed
 
     # These arrays deliberately live in this subshell. A job snapshot is needed
@@ -113,6 +115,7 @@ __parse-args() (
     local __VD_CURRENT_HEIGHT='1080'
     local __VD_CREATE_AUTHOR_DIRECTORY='true'
     local __VD_OUTPUT_DIRECTORY="${__VD_DEFAULT_OUTPUT_DIRECTORY}"
+    local __VD_USE_COOKIES='true'
     local __VD_COOKIES_FILE=''
     local __VD_ACTION='download'
     local __VD_AUDIO_BITRATE='32'
@@ -146,12 +149,18 @@ __parse-args() (
             shift 2
             ;;
         --cookies)
+            __VD_USE_COOKIES='true'
             __VD_COOKIES_FILE="$2"
             if [[ -z "${__VD_COOKIES_FILE}" ]]; then
                 _echo-critical 'Cookies file must not be empty.'
                 return 1
             fi
             shift 2
+            ;;
+        --no-cookies)
+            __VD_USE_COOKIES='false'
+            __VD_COOKIES_FILE=''
+            shift
             ;;
         --create-author-directory)
             __VD_CREATE_AUTHOR_DIRECTORY='true'
@@ -210,13 +219,15 @@ __parse-args() (
         return 1
     fi
 
-    if [[ -z "${__VD_COOKIES_FILE}" ]]; then
-        __VD_COOKIES_FILE="${__VD_DEFAULT_COOKIES_FILE}"
-    fi
+    if [[ "${__VD_USE_COOKIES}" == 'true' ]]; then
+        if [[ -z "${__VD_COOKIES_FILE}" ]]; then
+            __VD_COOKIES_FILE="${__VD_DEFAULT_COOKIES_FILE}"
+        fi
 
-    if [[ ! -f "${__VD_COOKIES_FILE}" || ! -r "${__VD_COOKIES_FILE}" ]]; then
-        _echo-critical "Cookies file not found or not readable: ${__VD_COOKIES_FILE}"
-        return 1
+        if [[ ! -f "${__VD_COOKIES_FILE}" || ! -r "${__VD_COOKIES_FILE}" ]]; then
+            _echo-critical "Cookies file not found or not readable: ${__VD_COOKIES_FILE}"
+            return 1
+        fi
     fi
 
     # Preserve the conventional '-- URL' form as well as interleaved URLs.

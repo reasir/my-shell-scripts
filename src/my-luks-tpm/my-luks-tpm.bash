@@ -7,12 +7,13 @@ A TPM2 keyslot releases its key only while the selected PCRs hold the values
 they had at enrollment time, so the volumes unlock unattended on this machine
 and on this machine only.
 
-TPM enrollment uses a working TPM2 token when available, or otherwise asks for
-an existing LUKS passphrase. No recovery key is created or changed.
+TPM enrollment unlocks each volume using a working TPM2 token when available,
+or otherwise using the TPM-sealed passphrase from '--key-dir' (same key as
+'key-print') if present and valid for that volume, before falling back to
+asking for an existing LUKS passphrase. No recovery key is created or changed.
 
-The optional TPM-sealed passphrase utilities ('key-create' and 'key-print') are
-independent of TPM enrollment; that passphrase is not automatically a LUKS key.
-It is encrypted via the device's TPM. The parent key is
+The TPM-sealed passphrase utilities ('key-create' and 'key-print') manage that
+passphrase, which is encrypted via the device's TPM. The parent key is
 re-derived from the TPM owner seed on every run and is never written to disk,
 so the key material is bound to this machine's TPM.
 "
@@ -71,7 +72,7 @@ Commands:
                      atomic '--wipe-slot=tpm2' + enroll call per volume.
   add                Just add a TPM2 keyslot, leaving existing ones in place.
 
-Options for key-create and key-print:
+Options for key-create, key-print, enroll, reenroll, and add:
   --key-dir DIR      Directory with the key files:
                      'key.pub', 'key.priv', 'iv.dat', 'password.enc'
                      (Default: '${_KEY_DIR_DEFAULT}')
@@ -184,7 +185,7 @@ __parse-args() (
 		tpm-status || return 1
 		;;
 	enroll | reenroll | add)
-		tpm-enroll "$1" || return 1
+		tpm-enroll "$1" "${__PARAMETER_KEY_DIR}" || return 1
 		;;
 	*)
 		_echo-critical "Unknown command: '$1'"

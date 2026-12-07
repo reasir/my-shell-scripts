@@ -25,6 +25,7 @@ source "${_MODULES_DIR}/loader.bash" || {
 _loader-import-modules \
 	"${_MODULES_DIR}/init.bash" \
 	"${_MODULES_DIR}/flow.bash" \
+	"${_MODULES_DIR}/workspace.bash" \
 	"${_MODULES_DIR}/sysinfo.bash" ||
 	return 1
 
@@ -577,18 +578,48 @@ __luks-tpm-print-enrollment-plan() {
 
 readonly -f __luks-tpm-print-enrollment-plan
 
-# Enroll one volume. Use a working TPM2 token when available; otherwise
+# Test whether a key file unlocks a LUKS volume without activating or modifying it.
+# Print `Usable` or `Unusable`. Return status is only success or failure of the check.
+# Usage: __luks-tpm-test-key-file BACKING_DEVICE KEY_FILE
+__luks-tpm-test-key-file() {
+	if [[ $# -ne 2 ]]; then
+		_echo-critical "'__luks-tpm-test-key-file' expects exactly two arguments."
+		return 1
+	fi
+
+	local -r backing_device="$1"
+	local -r key_file="$2"
+	local state='Usable'
+
+	if [[ ! "${backing_device}" =~ ${_DEVICE_PATH_REGEX} || ! -s "${key_file}" ]]; then
+		_echo-error "Invalid key-file test arguments: ${backing_device}"
+		return 1
+	fi
+
+	if ! cryptsetup open --test-passphrase "--key-file=${key_file}" \
+		"${backing_device}" </dev/null >/dev/null 2>&1; then
+		state='Unusable'
+	fi
+
+	printf '%s\n' "${state}"
+}
+
+readonly -f __luks-tpm-test-key-file
+
+# Enroll one volume. Use a working TPM2 token when available, then the
+# TPM-sealed passphrase file if provided and valid for this volume; otherwise
 # cryptenroll requests an existing LUKS passphrase on the controlling terminal.
 # For reenroll, enrollment and wiping happen in the same cryptenroll invocation.
-# Usage: __luks-tpm-enroll-volume BACKING_DEVICE WIPE_EXISTING
+# Usage: __luks-tpm-enroll-volume BACKING_DEVICE WIPE_EXISTING [UNLOCK_KEY_FILE]
 __luks-tpm-enroll-volume() {
-	if [[ $# -ne 2 ]]; then
-		_echo-critical "'__luks-tpm-enroll-volume' expects exactly two arguments."
+	if [[ $# -lt 2 || $# -gt 3 ]]; then
+		_echo-critical "'__luks-tpm-enroll-volume' expects two or three arguments."
 		return 1
 	fi
 
 	local -r backing_device="$1"
 	local -r wipe_existing="$2"
+	local -r unlock_key_file="${3:-}"
 	local -a enrollment_options=(
 		'--tpm2-device=auto'
 		"--tpm2-pcrs=${_PCRS}"
@@ -610,6 +641,7 @@ __luks-tpm-enroll-volume() {
 	local pcrs=''
 	local bank=''
 	local token_state=''
+	local key_state=''
 	local before_count=0
 	local expected_count=0
 	local usable_found=0
@@ -631,8 +663,9 @@ __luks-tpm-enroll-volume() {
 	done <<<"${token_rows}"
 	before_count="${#before_token_ids[@]}"
 
-	# Use a working token if possible, avoiding an unnecessary password prompt.
-	# Otherwise, cryptenroll asks for a LUKS passphrase.
+	# Use a working TPM2 token if possible, then fall back to the TPM-sealed
+	# passphrase file if it unlocks this volume; otherwise cryptenroll asks for
+	# a LUKS passphrase on the controlling terminal.
 	for token_id in "${before_token_ids[@]}"; do
 		token_state="$(__luks-tpm-test-token "${backing_device}" "${token_id}")" || return 1
 		if [[ "${token_state}" == 'Usable' ]]; then
@@ -643,6 +676,15 @@ __luks-tpm-enroll-volume() {
 	if ((usable_found)); then
 		enrollment_options+=('--unlock-tpm2-device=auto')
 		_echo-info "Using the existing TPM2 enrollment to unlock: ${backing_device}"
+	elif [[ -n "${unlock_key_file}" ]]; then
+		key_state="$(__luks-tpm-test-key-file "${backing_device}" "${unlock_key_file}")" || return 1
+		if [[ "${key_state}" == 'Usable' ]]; then
+			enrollment_options+=("--unlock-key-file=${unlock_key_file}")
+			_echo-info "Using the TPM-sealed passphrase to unlock: ${backing_device}"
+		else
+			_echo-warning "The TPM-sealed passphrase does not unlock: ${backing_device}"
+			_echo-info "Enter an existing LUKS passphrase when asked for: ${backing_device}"
+		fi
 	else
 		# Do not redirect stdin or supply an empty passphrase file. cryptenroll
 		# will ask for an existing LUKS passphrase on the controlling terminal.
@@ -720,14 +762,15 @@ readonly -f __luks-tpm-enroll-volume
 
 # Shared implementation of enroll, add, and reenroll. All volumes and global
 # prerequisites are checked before the first header modification.
-# Usage: tpm-enroll enroll|add|reenroll
+# Usage: tpm-enroll enroll|add|reenroll [KEY_DIRECTORY]
 tpm-enroll() {
-	if [[ $# -ne 1 ]]; then
-		_echo-critical "'tpm-enroll' expects exactly one mode."
+	if [[ $# -lt 1 || $# -gt 2 ]]; then
+		_echo-critical "'tpm-enroll' expects a mode and an optional key directory."
 		return 1
 	fi
 
 	local -r mode="$1"
+	local -r key_directory="${2:-${_KEY_DIR_DEFAULT}}"
 	local -a volumes=()
 	local volume=''
 	local metadata=''
@@ -739,6 +782,8 @@ tpm-enroll() {
 	local tpm_state=''
 	local secure_boot_state=''
 	local initramfs_state=''
+	local key_files_state=''
+	local unlock_key_file=''
 	local wipe_existing=0
 	local volume_failed=0
 	local modified=0
@@ -794,8 +839,19 @@ tpm-enroll() {
 		return 1
 	fi
 
+	key_files_state="$(__key-files-state "${key_directory}")" || return 1
+	if [[ "${key_files_state}" == 'Present' ]]; then
+		_workspace-create-directory || return 1
+		trap '_workspace-remove-directory' EXIT
+		unlock_key_file="${_WORKSPACE_DIR}/password.txt"
+		if ! __key-decrypt "${key_directory}" "${unlock_key_file}"; then
+			_echo-warning "Could not decrypt TPM-sealed passphrase from '${key_directory}'; falling back to interactive prompt if needed."
+			unlock_key_file=''
+		fi
+	fi
+
 	for volume in "${volumes[@]}"; do
-		if ! __luks-tpm-enroll-volume "${volume}" "${wipe_existing}"; then
+		if ! __luks-tpm-enroll-volume "${volume}" "${wipe_existing}" "${unlock_key_file}"; then
 			_echo-error "Stopping after a failure on: ${volume}"
 			volume_failed=1
 			break

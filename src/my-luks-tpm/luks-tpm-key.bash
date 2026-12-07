@@ -249,20 +249,20 @@ key-create() {
 
 readonly -f key-create
 
-# Decrypt the stored passphrase and print it to standard output.
-# A trailing newline is added only when standard output is a terminal, so that
-# the byte stream stays exact when it is piped or redirected.
+# Decrypt the stored passphrase to a file.
 #
-# Usage: key-print KEY_DIRECTORY
-key-print() {
-	if [[ $# -ne 1 ]]; then
-		_echo-critical "'key-print' expects exactly one argument."
+# Usage: __key-decrypt KEY_DIRECTORY OUTPUT_FILE
+__key-decrypt() {
+	if [[ $# -ne 2 ]]; then
+		_echo-critical "'__key-decrypt' expects exactly two arguments."
 		return 1
 	fi
 
 	local -r key_directory="$1"
-	local file
+	local -r output_file="$2"
+	local file=''
 	local tpm_status=''
+	local workspace_created=0
 
 	_init-terminate-if-calling-script-is-unprivileged || return 1
 	tpm_status="$(_sysinfo_tpm-status)" || return 1
@@ -288,8 +288,11 @@ key-print() {
 		fi
 	done
 
-	_workspace-create-directory || return 1
-	trap '_workspace-remove-directory' EXIT
+	if [[ -z "${_WORKSPACE_DIR}" || ! -d "${_WORKSPACE_DIR}" ]]; then
+		_workspace-create-directory || return 1
+		trap '_workspace-remove-directory' EXIT
+		workspace_created=1
+	fi
 
 	# Re-derive the parent key from the TPM seed, then load the sealing key.
 	tpm2_createprimary \
@@ -317,7 +320,7 @@ key-print() {
 		--decrypt \
 		--key-context="${_WORKSPACE_DIR}/key.ctx" \
 		--iv="${key_directory}/iv.dat:/dev/null" \
-		--output="${_WORKSPACE_DIR}/password.txt" \
+		--output="${output_file}" \
 		-- "${key_directory}/password.enc" ||
 		{
 			_echo-critical 'Failed to decrypt the passphrase with the TPM.'
@@ -325,11 +328,71 @@ key-print() {
 		}
 
 	# `tpm2_encryptdecrypt` accepts empty input and then silently writes an
-	# empty file, so the result is checked before it is printed.
-	if [[ ! -s "${_WORKSPACE_DIR}/password.txt" ]]; then
+	# empty file, so the result is checked before it is used.
+	if [[ ! -s "${output_file}" ]]; then
 		_echo-critical 'The TPM produced an empty passphrase.'
 		return 1
 	fi
+
+	if ((workspace_created)); then
+		rm -f -- "${_WORKSPACE_DIR}/primary.ctx" "${_WORKSPACE_DIR}/key.ctx"
+	fi
+}
+
+readonly -f __key-decrypt
+
+# Check whether a complete TPM-sealed key set exists in KEY_DIRECTORY.
+# Prints `Present` or `Missing`.
+#
+# Usage: __key-files-state KEY_DIRECTORY
+__key-files-state() {
+	if [[ $# -ne 1 ]]; then
+		_echo-critical "'__key-files-state' expects exactly one argument."
+		return 1
+	fi
+
+	local -r key_directory="$1"
+	local file=''
+
+	if [[ "${key_directory}" != /* ]]; then
+		_echo-error "Key directory must be an absolute path: ${key_directory}"
+		return 1
+	fi
+
+	if [[ ! -d "${key_directory}" ]]; then
+		printf 'Missing\n'
+		return 0
+	fi
+
+	for file in "${_KEY_FILES[@]}"; do
+		if [[ ! -s "${key_directory}/${file}" ]]; then
+			printf 'Missing\n'
+			return 0
+		fi
+	done
+
+	printf 'Present\n'
+}
+
+readonly -f __key-files-state
+
+# Decrypt the stored passphrase and print it to standard output.
+# A trailing newline is added only when standard output is a terminal, so that
+# the byte stream stays exact when it is piped or redirected.
+#
+# Usage: key-print KEY_DIRECTORY
+key-print() {
+	if [[ $# -ne 1 ]]; then
+		_echo-critical "'key-print' expects exactly one argument."
+		return 1
+	fi
+
+	local -r key_directory="$1"
+
+	_workspace-create-directory || return 1
+	trap '_workspace-remove-directory' EXIT
+
+	__key-decrypt "${key_directory}" "${_WORKSPACE_DIR}/password.txt" || return 1
 
 	cat -- "${_WORKSPACE_DIR}/password.txt" || {
 		_echo-critical 'Failed to print the passphrase.'

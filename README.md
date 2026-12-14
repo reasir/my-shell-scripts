@@ -69,11 +69,3 @@ Run:
 
 The `update` command must be run from a development checkout.
 It refuses to run from the installed `my-shell-scripts-ctl` command.
-
----------------------------------------
-
-> [!NOTE]
-> **AI Disclosure:**  
-> Some of the scripts here were written using LLMs.  
-> The scripts with name pattern `my-ai-*` are almost 100% AI-generated.  
-> Other scripts may be partially generated or influenced by AI.
